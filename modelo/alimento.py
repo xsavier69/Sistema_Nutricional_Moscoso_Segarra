@@ -1,8 +1,8 @@
-from modelos.serializable import Serializable
-from modelos.enumeraciones import CategoriaAlimento,TipoNutriente
-from modelos.informacion_nutricional import InformacionNutricional
+from modelo.conversiones import a_texto,a_opcion
+from modelo.enumeraciones import CategoriaAlimento,TipoNutriente
+from modelo.informacion_nutricional import InformacionNutricional
 
-class Alimento(Serializable):
+class Alimento:
 
     def __init__(self,id:str="",nombre:str="",categoria:CategoriaAlimento=CategoriaAlimento.OTRO,info:InformacionNutricional|None=None):
         self._id=id
@@ -14,9 +14,9 @@ class Alimento(Serializable):
     def get_nombre(self):return self._nombre
     def get_categoria(self):return self._categoria
 
-    def validar_id(self,valor):return self._a_texto(valor,"id")
-    def validar_nombre(self,valor):return self._a_texto(valor,"nombre")
-    def validar_categoria(self,valor):return self._a_opcion(valor,CategoriaAlimento,"categoría")
+    def validar_id(self,valor):return a_texto(valor,"id")
+    def validar_nombre(self,valor):return a_texto(valor,"nombre")
+    def validar_categoria(self,valor):return a_opcion(valor,CategoriaAlimento,"categoría")
 
     def validar(self)->None:
         self.validar_id(self._id)
@@ -25,9 +25,9 @@ class Alimento(Serializable):
         for n in TipoNutriente:
             getattr(self._info,"validar_"+n.value)(self._info.obtener(n))
 
-    def get_info_por_100g(self)->InformacionNutricional:return self._info
+    def obtener_info_por_100g(self)->InformacionNutricional:return self._info
     def calcular_nutrientes(self,gramos:float)->InformacionNutricional:
-        return self.get_info_por_100g().escalar(gramos/100)
+        return self.obtener_info_por_100g().escalar(gramos/100)
 
     def __str__(self):
-        return f"[{self._id}] {self._nombre} ({self._categoria.name}) por 100 g: {self.get_info_por_100g()}"
+        return f"[{self._id}] {self._nombre} ({self._categoria.name}) por 100 g: {self.obtener_info_por_100g()}"

@@ -1,6 +1,7 @@
 from datetime import date
-from modelos.objetivo import Objetivo
-from modelos.persona import Persona
+from modelo.conversiones import a_numero
+from modelo.objetivo import Objetivo
+from modelo.persona import Persona
 
 class ObjetivoPeso(Objetivo):
     def __init__(self,id:str="",fecha_inicio:date|None=None,fecha_fin:date|None=None,peso_meta_kg:float=0,tolerancia_kg:float=0):
@@ -8,8 +9,8 @@ class ObjetivoPeso(Objetivo):
         self._peso_meta_kg=peso_meta_kg
         self._tolerancia_kg=tolerancia_kg
 
-    def validar_peso_meta_kg(self,valor):return self._a_numero(valor,"peso meta",estricto=True)
-    def validar_tolerancia_kg(self,valor):return self._a_numero(valor,"tolerancia")
+    def validar_peso_meta_kg(self,valor):return a_numero(valor,"peso meta",estricto=True)
+    def validar_tolerancia_kg(self,valor):return a_numero(valor,"tolerancia")
     def validar(self)->None:
         super().validar()
         self.validar_peso_meta_kg(self._peso_meta_kg)
@@ -19,6 +20,7 @@ class ObjetivoPeso(Objetivo):
         #pesos registrados dentro del periodo, en orden de fecha
         return [p for f,p in persona.get_historial_peso().items() if desde<=f<=hasta]
 
+    #buscar_alimento no se usa con el peso, pero mantiene la firma común de Objetivo
     def evaluar(self,persona:Persona,desde:date,hasta:date,buscar_alimento=None)->bool:
         pesos=self._pesos(persona,desde,hasta)
         return bool(pesos) and abs(pesos[-1]-self._peso_meta_kg)<=self._tolerancia_kg

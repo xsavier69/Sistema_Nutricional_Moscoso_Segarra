@@ -1,13 +1,14 @@
 from datetime import date
-from excepciones.dato_invalido_excepcion import DatoInvalidoExcepcion
-from modelos.serializable import Serializable
-from modelos.enumeraciones import NivelActividad
-from modelos.informacion_nutricional import InformacionNutricional
-from modelos.alerta import Alerta
-from modelos.consumo import Consumo
-from modelos.objetivo import Objetivo
+from functools import reduce
+from excepciones.dato_invalido_error import DatoInvalidoError
+from modelo.conversiones import a_texto,a_numero,a_fecha,a_opcion
+from modelo.enumeraciones import NivelActividad
+from modelo.informacion_nutricional import InformacionNutricional
+from modelo.alerta import Alerta
+from modelo.consumo import Consumo
+from modelo.objetivo import Objetivo
 
-class Persona(Serializable):
+class Persona:
     def __init__(self,id:str="",nombre:str="",fecha_nacimiento:date|None=None,sexo:str="M",altura_cm:float=0,peso_actual_kg:float=0,nivel_actividad:NivelActividad=NivelActividad.SEDENTARIO):
         self._id=id
         self._nombre=nombre
@@ -27,23 +28,19 @@ class Persona(Serializable):
     def get_peso_actual_kg(self):return self._peso_actual_kg
     def get_historial_peso(self):return dict(sorted(self._historial_peso.items()))
     def get_objetivos(self):return list(self._objetivos)
+    def get_alertas(self):return list(self._alertas)
 
-    def validar_id(self,valor):return self._a_texto(valor,"id")
-    def validar_nombre(self,valor):return self._a_texto(valor,"nombre")
-    def validar_fecha_nacimiento(self,valor):return self._no_futura(valor,"fecha de nacimiento")
-    def validar_fecha_peso(self,valor):return self._no_futura(valor,"fecha del peso")
+    def validar_id(self,valor):return a_texto(valor,"id")
+    def validar_nombre(self,valor):return a_texto(valor,"nombre")
+    def validar_fecha_nacimiento(self,valor):return a_fecha(valor,"fecha de nacimiento",permitir_futura=False)
+    def validar_fecha_peso(self,valor):return a_fecha(valor,"fecha del peso",permitir_futura=False)
     def validar_sexo(self,valor):
         sexo=str(valor).strip().upper()
-        if sexo not in ("M","F"):raise DatoInvalidoExcepcion("sexo",str(valor))
+        if sexo not in ("M","F"):raise DatoInvalidoError("sexo",str(valor))
         return sexo
-    def validar_altura_cm(self,valor):return self._a_numero(valor,"altura en cm",estricto=True)
-    def validar_peso_actual_kg(self,valor):return self._a_numero(valor,"peso en kg",estricto=True)
-    def validar_nivel_actividad(self,valor):return self._a_opcion(valor,NivelActividad,"nivel de actividad")
-
-    def _no_futura(self,valor,campo):
-        fecha=self._a_fecha(valor,campo)
-        if fecha>date.today():raise DatoInvalidoExcepcion(campo,str(valor))
-        return fecha
+    def validar_altura_cm(self,valor):return a_numero(valor,"altura en cm",estricto=True)
+    def validar_peso_actual_kg(self,valor):return a_numero(valor,"peso en kg",estricto=True)
+    def validar_nivel_actividad(self,valor):return a_opcion(valor,NivelActividad,"nivel de actividad")
 
     def validar(self)->None:
         self.validar_id(self._id)
@@ -60,12 +57,12 @@ class Persona(Serializable):
 
     def calcular_imc(self)->float:return self._peso_actual_kg/(self._altura_cm/100)**2
 
-    def calcular_tmb(self)->float:  #Mifflin-St Jeor
+    def calcular_metabolismo_basal(self)->float:  #Mifflin-St Jeor
         base=10*self._peso_actual_kg+6.25*self._altura_cm-5*self.calcular_edad()
         return base+(5 if self._sexo=="M" else -161)
 
-    def calcular_requerimiento_calorico(self)->float:
-        return self.calcular_tmb()*self._nivel_actividad.get_factor()
+    def calcular_calorias_diarias(self)->float:
+        return self.calcular_metabolismo_basal()*self._nivel_actividad.obtener_factor()
 
     def registrar_peso(self,fecha:date,peso_kg:float)->None:
         fecha=self.validar_fecha_peso(fecha)
@@ -83,25 +80,23 @@ class Persona(Serializable):
 
     def agregar_consumo(self,consumo:Consumo)->None:self._consumos.append(consumo)
     def eliminar_consumo(self,id_consumo:str)->None:
-        self._consumos=[c for c in self._consumos if c.get_id()!=id_consumo]
+        self._consumos=list(filter(lambda c:c.get_id()!=id_consumo,self._consumos))
 
     def obtener_consumos(self,desde:date,hasta:date)->list[Consumo]:
-        return sorted((c for c in self._consumos if desde<=c.get_fecha()<=hasta),key=lambda c:c.get_fecha())
+        return sorted(filter(lambda c:desde<=c.get_fecha()<=hasta,self._consumos),key=lambda c:c.get_fecha())
 
-    def calcular_totales_dia(self,fecha:date,buscar_alimento)->InformacionNutricional:
-        total=InformacionNutricional()
-        for c in self.obtener_consumos(fecha,fecha):
-            total=total.sumar(c.calcular_nutrientes(buscar_alimento(c.get_id_alimento())))
-        return total
+    def calcular_totales_del_dia(self,fecha:date,buscar_alimento)->InformacionNutricional:
+        return reduce(lambda total,c:total.sumar(c.calcular_nutrientes(buscar_alimento(c.get_id_alimento()))),
+                      self.obtener_consumos(fecha,fecha),InformacionNutricional())
 
     def contar_comidas(self,fecha:date)->int:
         return len({c.get_tipo_comida() for c in self.obtener_consumos(fecha,fecha)})
 
     def agregar_objetivo(self,objetivo:Objetivo)->None:self._objetivos.append(objetivo)
     def eliminar_objetivo(self,id_objetivo:str)->None:
-        self._objetivos=[o for o in self._objetivos if o.get_id()!=id_objetivo]
+        self._objetivos=list(filter(lambda o:o.get_id()!=id_objetivo,self._objetivos))
     def obtener_objetivos_activos(self)->list[Objetivo]:
-        return [o for o in self._objetivos if o.esta_vigente(date.today())]
+        return list(filter(lambda o:o.esta_vigente(date.today()),self._objetivos))
 
     def agregar_alerta(self,alerta:Alerta)->None:
         #detectar dos veces la misma situación no duplica la alerta
@@ -109,5 +104,5 @@ class Persona(Serializable):
 
     def __str__(self):
         return (f"[{self._id}] {self._nombre} ({self._sexo}, {self.calcular_edad()} años) {self._altura_cm:g} cm, {self._peso_actual_kg:g} kg, "
-                f"{self._nivel_actividad.name} | IMC {self.calcular_imc():.1f} | TMB {self.calcular_tmb():.0f} kcal | "
-                f"requerimiento {self.calcular_requerimiento_calorico():.0f} kcal")
+                f"{self._nivel_actividad.name} | IMC {self.calcular_imc():.1f} | metabolismo basal {self.calcular_metabolismo_basal():.0f} kcal | "
+                f"calorías diarias {self.calcular_calorias_diarias():.0f} kcal")

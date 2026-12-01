@@ -5,7 +5,7 @@ class NivelActividad(Enum):
     LIGERO=1.375
     MODERADO=1.55
     INTENSO=1.725
-    def get_factor(self)->float:return self.value
+    def obtener_factor(self)->float:return self.value
 
 class TipoComida(Enum):
     DESAYUNO=auto()

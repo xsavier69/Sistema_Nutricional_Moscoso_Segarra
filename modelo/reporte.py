@@ -1,7 +1,7 @@
 import csv
 import os
-from excepciones.dato_invalido_excepcion import DatoInvalidoExcepcion
-from excepciones.persistencia_excepcion import PersistenciaExcepcion
+from excepciones.dato_invalido_error import DatoInvalidoError
+from excepciones.persistencia_error import PersistenciaError
 
 class Reporte:
     def __init__(self,titulo:str,encabezados:list[str]):
@@ -10,8 +10,8 @@ class Reporte:
         self._filas=[]
 
     def agregar_fila(self,valores:list[str])->None:
-        if len(valores)!=len(self._encabezados):raise DatoInvalidoExcepcion("fila",str(valores))
-        self._filas.append([str(v) for v in valores])
+        if len(valores)!=len(self._encabezados):raise DatoInvalidoError("fila",str(valores))
+        self._filas.append(list(map(str,valores)))
 
     def exportar_csv(self,ruta:str)->None:
         try:
@@ -19,7 +19,7 @@ class Reporte:
             with open(ruta,"w",newline="",encoding="utf-8-sig") as archivo:
                 csv.writer(archivo).writerows([self._encabezados,*self._filas])
         except OSError as e:
-            raise PersistenciaExcepcion(ruta,str(e)) from e
+            raise PersistenciaError(ruta,str(e)) from e
 
     def __str__(self):
         tabla=[self._encabezados,*self._filas]

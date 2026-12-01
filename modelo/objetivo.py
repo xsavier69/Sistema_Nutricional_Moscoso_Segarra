@@ -1,8 +1,8 @@
 from datetime import date
-from excepciones.dato_invalido_excepcion import DatoInvalidoExcepcion
-from modelos.serializable import Serializable
+from excepciones.dato_invalido_error import DatoInvalidoError
+from modelo.conversiones import a_texto,a_fecha
 
-class Objetivo(Serializable):
+class Objetivo:
     def __init__(self,id:str="",fecha_inicio:date|None=None,fecha_fin:date|None=None):
         self._id=id
         self._fecha_inicio=fecha_inicio or date.today()
@@ -10,11 +10,11 @@ class Objetivo(Serializable):
 
     def get_id(self):return self._id
 
-    def validar_id(self,valor):return self._a_texto(valor,"id")
-    def validar_fecha_inicio(self,valor):return self._a_fecha(valor,"fecha de inicio")
+    def validar_id(self,valor):return a_texto(valor,"id")
+    def validar_fecha_inicio(self,valor):return a_fecha(valor,"fecha de inicio")
     def validar_fecha_fin(self,valor,fecha_inicio):
-        fecha=self._a_fecha(valor,"fecha de fin")
-        if fecha<fecha_inicio:raise DatoInvalidoExcepcion("fecha de fin",str(valor))
+        fecha=a_fecha(valor,"fecha de fin")
+        if fecha<fecha_inicio:raise DatoInvalidoError("fecha de fin",str(valor))
         return fecha
 
     def validar(self)->None:
@@ -23,6 +23,7 @@ class Objetivo(Serializable):
 
     def esta_vigente(self,fecha:date)->bool:return self._fecha_inicio<=fecha<=self._fecha_fin
 
+    #persona va sin anotación: persona.py importa Objetivo y se formaría un ciclo
     #buscar_alimento es una función id_alimento -> Alimento que entrega el controlador
     def evaluar(self,persona,desde:date,hasta:date,buscar_alimento)->bool:
         raise NotImplementedError
