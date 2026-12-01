@@ -1,4 +1,6 @@
+from excepciones.dato_invalido_error import DatoInvalidoError
 from excepciones.persistencia_error import PersistenciaError
+from modelo.persona import Persona
 from persistencia.gestor_archivos import GestorArchivos
 from controlador.controlador_persona import ControladorPersona
 from controlador.controlador_alimento import ControladorAlimento
@@ -11,6 +13,7 @@ class ControladorPrincipal:
     def __init__(self,carpeta_datos:str="datos"):
         self._gestor_archivos=GestorArchivos(carpeta_datos)
         self._error_carga=None
+        self._persona_activa=None
         self._crear_controladores([],[],[])
 
     def _crear_controladores(self,personas,alimentos,reglas):
@@ -24,6 +27,7 @@ class ControladorPrincipal:
         g=self._gestor_archivos
         self._crear_controladores(g.cargar_personas(),g.cargar_alimentos(),g.cargar_reglas())
         self._error_carga=None
+        self._persona_activa=None
 
     def get_controlador_persona(self):return self._controlador_persona
     def get_controlador_alimento(self):return self._controlador_alimento
@@ -31,6 +35,21 @@ class ControladorPrincipal:
     def get_controlador_seguimiento(self):return self._controlador_seguimiento
     def get_controlador_reporte(self):return self._controlador_reporte
     def get_error_carga(self):return self._error_carga
+    def get_persona_activa(self):
+        #se busca de nuevo por id: si la persona se modificó, se devuelve la versión actual (None si se eliminó)
+        if self._persona_activa is None:return None
+        id=self._persona_activa.get_id()
+        self._persona_activa=next(filter(lambda p:p.get_id()==id,self._controlador_persona.listar_personas()),None)
+        return self._persona_activa
+
+    def iniciar_sesion(self,nombre_usuario:str,clave:str)->Persona:
+        persona=next(filter(lambda p:p.get_nombre_usuario()==nombre_usuario and p.get_clave()==clave,
+                            self._controlador_persona.listar_personas()),None)
+        if persona is None:raise DatoInvalidoError("credenciales",nombre_usuario)
+        self._persona_activa=persona
+        return persona
+
+    def cerrar_sesion(self)->None:self._persona_activa=None
 
     def restaurar_respaldo(self)->None:
         """Recupera los .dat desde el respaldo y los vuelve a cargar."""
