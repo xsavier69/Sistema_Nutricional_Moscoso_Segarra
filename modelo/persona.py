@@ -2,14 +2,16 @@ from datetime import date
 from functools import reduce
 from excepciones.dato_invalido_error import DatoInvalidoError
 from modelo.conversiones import a_texto,a_numero,a_fecha,a_opcion
-from modelo.enumeraciones import NivelActividad
+from modelo.enumeraciones import NivelActividad,Rol
 from modelo.informacion_nutricional import InformacionNutricional
 from modelo.alerta import Alerta
 from modelo.consumo import Consumo
 from modelo.objetivo import Objetivo
 
 class Persona:
-    def __init__(self,id:str="",nombre:str="",fecha_nacimiento:date|None=None,sexo:str="M",altura_cm:float=0,peso_actual_kg:float=0,nivel_actividad:NivelActividad=NivelActividad.SEDENTARIO):
+    LARGO_MINIMO_CLAVE=4
+
+    def __init__(self,id:str="",nombre:str="",fecha_nacimiento:date|None=None,sexo:str="M",altura_cm:float=0,peso_actual_kg:float=0,nivel_actividad:NivelActividad=NivelActividad.SEDENTARIO,nombre_usuario:str="",clave:str="",rol:Rol=Rol.USUARIO):
         self._id=id
         self._nombre=nombre
         self._fecha_nacimiento=fecha_nacimiento or date.today()
@@ -17,6 +19,9 @@ class Persona:
         self._altura_cm=altura_cm
         self._peso_actual_kg=peso_actual_kg
         self._nivel_actividad=nivel_actividad
+        self._nombre_usuario=nombre_usuario
+        self._clave=clave
+        self._rol=rol
         #el peso inicial queda registrado para que un peso antiguo no reemplace al actual
         self._historial_peso={date.today():peso_actual_kg} if peso_actual_kg else {}
         self._consumos=[]
@@ -25,6 +30,9 @@ class Persona:
 
     def get_id(self):return self._id
     def get_nombre(self):return self._nombre
+    def get_nombre_usuario(self):return self._nombre_usuario
+    def get_clave(self):return self._clave
+    def get_rol(self):return self._rol
     def get_peso_actual_kg(self):return self._peso_actual_kg
     def get_historial_peso(self):return dict(sorted(self._historial_peso.items()))
     def get_objetivos(self):return list(self._objetivos)
@@ -41,6 +49,15 @@ class Persona:
     def validar_altura_cm(self,valor):return a_numero(valor,"altura en cm",estricto=True)
     def validar_peso_actual_kg(self,valor):return a_numero(valor,"peso en kg",estricto=True)
     def validar_nivel_actividad(self,valor):return a_opcion(valor,NivelActividad,"nivel de actividad")
+    def validar_nombre_usuario(self,valor):
+        usuario=a_texto(valor,"nombre de usuario")
+        if " " in usuario:raise DatoInvalidoError("nombre de usuario",usuario)
+        return usuario
+    def validar_clave(self,valor):
+        clave=a_texto(valor,"clave")
+        if len(clave)<self.LARGO_MINIMO_CLAVE:raise DatoInvalidoError("clave","*"*len(clave))
+        return clave
+    def validar_rol(self,valor):return a_opcion(valor,Rol,"rol")
 
     def validar(self)->None:
         self.validar_id(self._id)
@@ -50,6 +67,9 @@ class Persona:
         self.validar_altura_cm(self._altura_cm)
         self.validar_peso_actual_kg(self._peso_actual_kg)
         self.validar_nivel_actividad(self._nivel_actividad)
+        self.validar_nombre_usuario(self._nombre_usuario)
+        self.validar_clave(self._clave)
+        self.validar_rol(self._rol)
 
     def calcular_edad(self)->int:
         hoy,nac=date.today(),self._fecha_nacimiento
@@ -103,6 +123,6 @@ class Persona:
         if str(alerta) not in map(str,self._alertas):self._alertas.append(alerta)
 
     def __str__(self):
-        return (f"[{self._id}] {self._nombre} ({self._sexo}, {self.calcular_edad()} años) {self._altura_cm:g} cm, {self._peso_actual_kg:g} kg, "
+        return (f"[{self._id}] {self._nombre} @{self._nombre_usuario} {self._rol.name} ({self._sexo}, {self.calcular_edad()} años) {self._altura_cm:g} cm, {self._peso_actual_kg:g} kg, "
                 f"{self._nivel_actividad.name} | IMC {self.calcular_imc():.1f} | metabolismo basal {self.calcular_metabolismo_basal():.0f} kcal | "
                 f"calorías diarias {self.calcular_calorias_diarias():.0f} kcal")

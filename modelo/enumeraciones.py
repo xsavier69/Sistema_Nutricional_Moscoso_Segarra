@@ -7,6 +7,18 @@ class NivelActividad(Enum):
     INTENSO=1.725
     def obtener_factor(self)->float:return self.value
 
+class Rol(Enum):
+    ADMINISTRADOR=auto()
+    USUARIO=auto()
+
+    def opciones_permitidas(self)->list[int]:
+        """Números de las funciones del menú que ve cada rol (la numeración la usa la vista).
+        Solo administrador: 5-8 personas, 12-15 alimentos, 25-27 reglas, 32 cumplimiento, 33 respaldo."""
+        todas=list(range(1,34))
+        match self:
+            case Rol.ADMINISTRADOR:return todas
+            case Rol.USUARIO:return list(filter(lambda n:n not in (5,6,7,8,12,13,14,15,25,26,27,32,33),todas))
+
 class TipoComida(Enum):
     DESAYUNO=auto()
     ALMUERZO=auto()

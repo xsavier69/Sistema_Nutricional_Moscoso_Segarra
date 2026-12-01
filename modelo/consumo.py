@@ -24,6 +24,8 @@ class Consumo:
     def validar_cantidad_gramos(self,valor):return a_numero(valor,"cantidad en gramos",estricto=True)
     def validar_tipo_comida(self,valor):return a_opcion(valor,TipoComida,"tipo de comida")
 
+    def set_cantidad_gramos(self,valor):self._cantidad_gramos=self.validar_cantidad_gramos(valor)
+
     def validar(self)->None:
         self.validar_id(self._id)
         self.validar_fecha(self._fecha)
