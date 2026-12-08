@@ -1,6 +1,5 @@
 from excepciones.dato_invalido_error import DatoInvalidoError
 from excepciones.persistencia_error import PersistenciaError
-from modelo.persona import Persona
 from persistencia.gestor_archivos import GestorArchivos
 from controlador.controlador_persona import ControladorPersona
 from controlador.controlador_alimento import ControladorAlimento
@@ -10,7 +9,7 @@ from controlador.controlador_reporte import ControladorReporte
 from vista.vista_principal import VistaPrincipal
 
 class ControladorPrincipal:
-    def __init__(self,carpeta_datos:str="datos"):
+    def __init__(self,carpeta_datos="datos"):
         self._gestor_archivos=GestorArchivos(carpeta_datos)
         self._error_carga=None
         self._persona_activa=None
@@ -39,31 +38,33 @@ class ControladorPrincipal:
         #se busca de nuevo por id: si la persona se modificó, se devuelve la versión actual (None si se eliminó)
         if self._persona_activa is None:return None
         id=self._persona_activa.get_id()
-        self._persona_activa=next(filter(lambda p:p.get_id()==id,self._controlador_persona.listar_personas()),None)
+        self._persona_activa=None
+        for persona in self._controlador_persona.listar_personas():
+            if persona.get_id()==id:self._persona_activa=persona
         return self._persona_activa
 
-    def iniciar_sesion(self,nombre_usuario:str,clave:str)->Persona:
-        persona=next(filter(lambda p:p.get_nombre_usuario()==nombre_usuario and p.get_clave()==clave,
-                            self._controlador_persona.listar_personas()),None)
-        if persona is None:raise DatoInvalidoError("credenciales",nombre_usuario)
-        self._persona_activa=persona
-        return persona
+    def iniciar_sesion(self,nombre_usuario,clave):
+        for persona in self._controlador_persona.listar_personas():
+            if persona.get_nombre_usuario()==nombre_usuario and persona.get_clave()==clave:
+                self._persona_activa=persona
+                return persona
+        raise DatoInvalidoError("credenciales",nombre_usuario)
 
-    def cerrar_sesion(self)->None:self._persona_activa=None
+    def cerrar_sesion(self):self._persona_activa=None
 
-    def restaurar_respaldo(self)->None:
+    def restaurar_respaldo(self):
         """Recupera los .dat desde el respaldo y los vuelve a cargar."""
         self._gestor_archivos.restaurar_respaldo()
         self._cargar_datos()
 
-    def iniciar(self)->None:
+    def iniciar(self):
         #un archivo dañado no detiene el programa: se arranca vacío y la vista ofrece restaurar
         try:self._cargar_datos()
         except PersistenciaError as e:self._error_carga=e
         try:VistaPrincipal(self).mostrar()
         finally:self.guardar_todo()
 
-    def guardar_todo(self)->None:
+    def guardar_todo(self):
         g=self._gestor_archivos
         #con una carga fallida no se respalda: el respaldo bueno no se pisa con archivos dañados
         if self._error_carga is None:g.crear_respaldo()
@@ -71,4 +72,4 @@ class ControladorPrincipal:
         g.guardar_alimentos(self._controlador_alimento.listar_alimentos())
         g.guardar_reglas(self._controlador_seguimiento.listar_reglas())
 
-    def cerrar(self)->None:self.guardar_todo()
+    def cerrar(self):self.guardar_todo()

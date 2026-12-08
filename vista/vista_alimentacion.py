@@ -1,106 +1,284 @@
-from datetime import date
-from excepciones.nutricion_error import NutricionError
-from modelo.enumeraciones import CategoriaAlimento,TipoComida,TipoNutriente
+from datetime import date,timedelta
+from excepciones.dato_invalido_error import DatoInvalidoError
+from modelo.enumeraciones import TipoNutriente
 from modelo.informacion_nutricional import InformacionNutricional
 from modelo.alimento import Alimento
 from modelo.receta import Receta
 from modelo.consumo import Consumo
 from vista.vista import Vista
+from vista.ventanas.frmCatalogo import Ui_frmCatalogo
+from vista.ventanas.frmAlimento import Ui_frmAlimento
+from vista.ventanas.frmReceta import Ui_frmReceta
+from vista.ventanas.frmConsumo import Ui_frmConsumo
 
-class VistaAlimentacion(Vista):
-    OPCIONES=((9,"Ver catálogo"),(10,"Buscar alimento por nombre"),(11,"Listar por categoría"),
-              (12,"Registrar alimento"),(13,"Registrar receta"),(14,"Modificar alimento"),(15,"Eliminar alimento"),
-              (16,"Registrar consumo"),(17,"Modificar consumo"),(18,"Eliminar consumo"),
-              (19,"Ver historial de consumos"),(20,"Ver resumen del día"))
+class VistaBusqueda(Vista):
+    """Búsqueda y tabla comunes del catálogo y de la gestión de alimentos."""
+    def mostrar(self):self.filtrar()
 
-    def mostrar(self)->None:
-        activo=True
-        while activo:
-            opcion=self._leer_opcion("Alimentación y consumos",self._permitidas(self.OPCIONES))
-            ca=self._principal.get_controlador_alimento()
-            cc=self._principal.get_controlador_consumo()
-            try:
-                match opcion:
-                    case 0:activo=False
-                    case 9:self.mostrar_catalogo(ca.listar_alimentos())
-                    case 10:self.mostrar_catalogo(ca.buscar_por_nombre(self._leer_texto("Texto a buscar")))
-                    case 11:
-                        categoria=self._pedir_campo(f"Categoría ({self._lista_enum(CategoriaAlimento)})",Alimento().validar_categoria)
-                        self.mostrar_catalogo(ca.listar_por_categoria(categoria))
-                    case 12:
-                        ca.registrar_alimento(self.pedir_datos_alimento())
-                        self.mostrar_mensaje("Alimento registrado.")
-                    case 13:
-                        ca.registrar_alimento(self.pedir_datos_receta())
-                        self.mostrar_mensaje("Receta registrada.")
-                    case 14:
-                        existente=self._pedir_campo("Id del alimento",lambda v:ca.buscar_alimento(v.strip()))
-                        id=existente.get_id()
-                        ca.modificar_alimento(self.pedir_datos_receta(id) if isinstance(existente,Receta) else self.pedir_datos_alimento(id))
-                        self.mostrar_mensaje("Alimento modificado.")
-                    case 15:
-                        ca.eliminar_alimento(self._leer_texto("Id del alimento a eliminar"))
-                        self.mostrar_mensaje("Alimento eliminado.")
-                    case 16:self.pedir_datos_consumo()
-                    case 17:
-                        id=self._elegir_persona()
-                        id_consumo=self._leer_texto("Id del consumo")
-                        cc.modificar_consumo(id,id_consumo,self._pedir_campo("Nuevos gramos",Consumo().validar_cantidad_gramos))
-                        self.mostrar_mensaje("Consumo modificado.")
-                    case 18:
-                        cc.eliminar_consumo(self._elegir_persona(),self._leer_texto("Id del consumo"))
-                        self.mostrar_mensaje("Consumo eliminado.")
-                    case 19:
-                        id=self._elegir_persona()
-                        self.mostrar_historial(cc.obtener_historial(id,self._leer_fecha("Desde"),self._leer_fecha("Hasta")))
-                    case 20:
-                        id=self._elegir_persona()
-                        self.mostrar_resumen_diario(cc.calcular_totales_del_dia(id,self._leer_fecha("Fecha")))
-            except NutricionError as e:self.mostrar_error(e)
+    def filtrar(self):
+        alimentos=self._principal.get_controlador_alimento().buscar_por_nombre(self.txtBuscar.text())
+        if self.cmbCategoriaBusqueda.currentIndex()>0:
+            categoria=Alimento().validar_categoria(self.cmbCategoriaBusqueda.currentText())
+            alimentos=list(filter(lambda a:a.get_categoria()==categoria,alimentos))
+        self.mostrar_catalogo(alimentos)
 
-    def _pedir_cabecera(self,id,objeto):
-        """Id (si es nuevo), nombre y categoría, comunes a alimento y receta."""
-        existentes=list(map(lambda a:a.get_id(),self._principal.get_controlador_alimento().listar_alimentos()))
-        id=id or self._pedir_campo("Id",lambda v:self._no_repetido(objeto.validar_id(v),existentes,"id"))
-        nombre=self._pedir_campo("Nombre",objeto.validar_nombre)
-        categoria=self._pedir_campo(f"Categoría ({self._lista_enum(CategoriaAlimento)})",objeto.validar_categoria)
-        return id,nombre,categoria
+    def limpiar_busqueda(self):
+        self.txtBuscar.clear()
+        self.cmbCategoriaBusqueda.setCurrentIndex(0)
+        self.filtrar()
 
-    def pedir_datos_alimento(self,id=None)->Alimento:
-        id,nombre,categoria=self._pedir_cabecera(id,Alimento())
-        info=InformacionNutricional()
-        valores=list(map(lambda n:self._pedir_campo(f"{n.name.capitalize()} por 100 g",getattr(info,"validar_"+n.value)),TipoNutriente))
-        return Alimento(id,nombre,categoria,InformacionNutricional(*valores))
+    def _fila(self,alimento):
+        info=alimento.obtener_info_por_100g()
+        fila=[alimento.get_id(),alimento.get_nombre(),alimento.get_categoria().name]
+        for nutriente in TipoNutriente:fila.append(f"{info.obtener(nutriente):.1f}")
+        return fila
 
-    def pedir_datos_receta(self,id=None)->Receta:
-        id,nombre,categoria=self._pedir_cabecera(id,Receta())
-        receta=Receta(id,nombre,categoria)
+    def mostrar_catalogo(self,alimentos):self._llenar_tabla(self.tblAlimentos,map(self._fila,alimentos))
+
+
+class VistaCatalogo(VistaBusqueda,Ui_frmCatalogo):
+    def __init__(self,ventana):
+        super().__init__(ventana)
+        self._conectar(self.btnBuscar,self.filtrar)
+        self._conectar(self.btnLimpiar,self.limpiar_busqueda)
+
+
+class VistaAlimento(VistaBusqueda,Ui_frmAlimento):
+    def __init__(self,ventana):
+        super().__init__(ventana)
+        self._id=0
+        self._cajas=(self.dspnCalorias,self.dspnProteinas,self.dspnCarbohidratos,self.dspnGrasas,
+                     self.dspnAzucares,self.dspnFibra,self.dspnSodio)
+        self._conectar(self.btnBuscar,self.filtrar)
+        self._conectar(self.btnLimpiarBusqueda,self.limpiar_busqueda)
+        self._conectar(self.btnNuevo,self.limpiar)
+        self._conectar(self.btnLimpiar,self.limpiar)
+        self._conectar(self.btnGuardar,self.pedir_datos_alimento)
+        self._conectar(self.btnModificar,self.modificar)
+        self._conectar(self.btnEliminar,self.eliminar)
+        self.tblAlimentos.itemSelectionChanged.connect(self.cargar_seleccion)
+
+    def limpiar(self):
+        self._id=0
+        self.tblAlimentos.clearSelection()
+        self.lblIdValor.setText("(automático)")
+        self.txtNombre.clear()
+        self.cmbCategoria.setCurrentIndex(0)
+        for caja in self._cajas:caja.setValue(0)
+
+    def cargar_seleccion(self):
+        elegido=self._celda_elegida(self.tblAlimentos)
+        if elegido is None:return
+        alimento=self._principal.get_controlador_alimento().buscar_alimento(int(elegido))
+        self._id=alimento.get_id()
+        self.lblIdValor.setText(elegido)
+        self.txtNombre.setText(alimento.get_nombre())
+        self.cmbCategoria.setCurrentText(alimento.get_categoria().name)
+        info=alimento.obtener_info_por_100g()
+        for caja,nutriente in zip(self._cajas,TipoNutriente):caja.setValue(info.obtener(nutriente))
+
+    def _leer_alimento(self,id):
+        a=Alimento()
+        nombre=self._validar_campo(self.txtNombre,a.validar_nombre,self.txtNombre.text())
+        categoria=self._validar_campo(self.cmbCategoria,a.validar_categoria,self.cmbCategoria.currentText())
+        info=InformacionNutricional(self.dspnCalorias.value(),self.dspnProteinas.value(),self.dspnCarbohidratos.value(),
+                                    self.dspnGrasas.value(),self.dspnAzucares.value(),self.dspnFibra.value(),self.dspnSodio.value())
+        return Alimento(id,nombre,categoria,info)
+
+    def pedir_datos_alimento(self):
+        self._principal.get_controlador_alimento().registrar_alimento(self._leer_alimento(0))
+        self._terminar("Alimento registrado.")
+
+    def modificar(self):
+        self._exigir_seleccion(self._id)
         ca=self._principal.get_controlador_alimento()
-        agregando=True
-        while agregando:
-            ingrediente=self._pedir_campo("Id del ingrediente (vacío = terminar)",lambda v:ca.buscar_alimento(v.strip()) if v.strip() else None)
-            if ingrediente is None and receta.get_ingredientes():agregando=False
-            elif ingrediente is None:self.mostrar_mensaje("  La receta necesita al menos un ingrediente.")
-            else:
-                try:receta.agregar_ingrediente(ingrediente,self._pedir_campo("Gramos",receta.validar_gramos))
-                except NutricionError as e:self.mostrar_error(e)
+        if isinstance(ca.buscar_alimento(self._id),Receta):
+            raise DatoInvalidoError("alimento","es una receta, modifíquela en Recetas")
+        ca.modificar_alimento(self._leer_alimento(self._id))
+        self._terminar("Alimento modificado.")
+
+    def eliminar(self):
+        self._exigir_seleccion(self._id)
+        if not self._confirmar("¿Eliminar el alimento seleccionado?"):return
+        self._principal.get_controlador_alimento().eliminar_alimento(self._id)
+        self._terminar("Alimento eliminado.")
+
+    def _terminar(self,mensaje):
+        self.mostrar_mensaje(mensaje)
+        self.limpiar()
+        self.filtrar()
+
+
+class VistaReceta(Vista,Ui_frmReceta):
+    def __init__(self,ventana):
+        super().__init__(ventana)
+        self._id=0
+        self._ingredientes={}   #id_alimento -> gramos
+        self._conectar(self.btnNuevo,self.limpiar)
+        self._conectar(self.btnLimpiar,self.limpiar)
+        self._conectar(self.btnAgregar,self.agregar_ingrediente)
+        self._conectar(self.btnQuitar,self.quitar_ingrediente)
+        self._conectar(self.btnGuardar,self.pedir_datos_receta)
+        self._conectar(self.btnModificar,self.modificar)
+        self._conectar(self.btnEliminar,self.eliminar)
+        self.cmbReceta.currentIndexChanged.connect(lambda:self._ejecutar(self.cargar_receta))
+
+    def mostrar(self):self.limpiar()
+
+    def limpiar(self):
+        alimentos=self._principal.get_controlador_alimento().listar_alimentos()
+        recetas=filter(lambda a:isinstance(a,Receta),alimentos)
+        self._llenar_combo(self.cmbIngrediente,map(lambda a:(a.get_nombre(),a.get_id()),alimentos))
+        self._llenar_combo(self.cmbReceta,map(lambda a:(a.get_nombre(),a.get_id()),recetas))
+        self._vaciar()
+
+    def _vaciar(self):
+        self._id=0
+        self._ingredientes={}
+        self.lblIdValor.setText("(automático)")
+        self.txtNombre.clear()
+        self.cmbCategoria.setCurrentIndex(0)
+        self.mostrar_ingredientes()
+
+    def cargar_receta(self):
+        if self.cmbReceta.currentData() is None:return self._vaciar()
+        receta=self._principal.get_controlador_alimento().buscar_alimento(self.cmbReceta.currentData())
+        self._id=receta.get_id()
+        self._ingredientes=receta.get_ingredientes()
+        self.lblIdValor.setText(str(self._id))
+        self.txtNombre.setText(receta.get_nombre())
+        self.cmbCategoria.setCurrentText(receta.get_categoria().name)
+        self.mostrar_ingredientes()
+
+    def agregar_ingrediente(self):
+        id=self._dato_elegido(self.cmbIngrediente,"ingrediente")
+        if id==self._id:raise DatoInvalidoError("ingrediente","una receta no puede contenerse a sí misma")
+        self._ingredientes[id]=self._ingredientes.get(id,0)+self.dspnGramos.value()
+        self.mostrar_ingredientes()
+
+    def quitar_ingrediente(self):
+        elegido=self._celda_elegida(self.tblIngredientes)
+        self._exigir_seleccion(elegido)
+        del self._ingredientes[int(elegido)]
+        self.mostrar_ingredientes()
+
+    def mostrar_ingredientes(self):
+        nombres={}
+        for a in self._principal.get_controlador_alimento().listar_alimentos():nombres[a.get_id()]=a.get_nombre()
+        self._llenar_tabla(self.tblIngredientes,map(lambda par:[par[0],nombres.get(par[0],"(eliminado)"),f"{par[1]:g}"],
+                                                    self._ingredientes.items()))
+        self.lblPesoTotal.setText(f"Peso total: {sum(self._ingredientes.values()):g} g")
+
+    def _armar_receta(self,id):
+        r=Receta()
+        nombre=self._validar_campo(self.txtNombre,r.validar_nombre,self.txtNombre.text())
+        categoria=self._validar_campo(self.cmbCategoria,r.validar_categoria,self.cmbCategoria.currentText())
+        receta=Receta(id,nombre,categoria)
+        buscar=self._principal.get_controlador_alimento().buscar_alimento
+        for id_alimento,gramos in self._ingredientes.items():receta.agregar_ingrediente(buscar(id_alimento),gramos)
         return receta
 
-    def mostrar_catalogo(self,alimentos:list[Alimento])->None:self._mostrar_lista(alimentos)
+    def pedir_datos_receta(self):
+        self._principal.get_controlador_alimento().registrar_alimento(self._armar_receta(0))
+        self._terminar("Receta registrada.")
 
-    def pedir_datos_consumo(self)->None:
-        id=self._elegir_persona()
-        cc=self._principal.get_controlador_consumo()
-        ca=self._principal.get_controlador_alimento()
+    def modificar(self):
+        self._exigir_seleccion(self._id)
+        self._principal.get_controlador_alimento().modificar_alimento(self._armar_receta(self._id))
+        self._terminar("Receta modificada.")
+
+    def eliminar(self):
+        self._exigir_seleccion(self._id)
+        if not self._confirmar("¿Eliminar la receta seleccionada?"):return
+        self._principal.get_controlador_alimento().eliminar_alimento(self._id)
+        self._terminar("Receta eliminada.")
+
+    def _terminar(self,mensaje):
+        self.mostrar_mensaje(mensaje)
+        self.limpiar()
+
+
+class VistaConsumo(Vista,Ui_frmConsumo):
+    def __init__(self,ventana):
+        super().__init__(ventana)
+        self._id=0
+        self._conectar(self.btnNuevo,self.limpiar)
+        self._conectar(self.btnLimpiar,self.limpiar)
+        self._conectar(self.btnBuscar,self._actualizar)
+        self._conectar(self.btnGuardar,self.pedir_datos_consumo)
+        self._conectar(self.btnModificar,self.modificar)
+        self._conectar(self.btnEliminar,self.eliminar)
+        self.cmbPersona.currentIndexChanged.connect(lambda:self._ejecutar(self._actualizar))
+        self.dtFecha.dateChanged.connect(lambda:self._ejecutar(self._actualizar))
+        self.tblConsumos.itemSelectionChanged.connect(self.cargar_seleccion)
+
+    def mostrar(self):
+        self._llenar_personas(self.cmbPersona)
+        alimentos=self._principal.get_controlador_alimento().listar_alimentos()
+        self._llenar_combo(self.cmbAlimento,map(lambda a:(a.get_nombre(),a.get_id()),alimentos))
+        self.dtDesde.setDate(date.today()-timedelta(30))
+        self.limpiar()
+        self._actualizar()
+
+    def limpiar(self):
+        self._id=0
+        self.tblConsumos.clearSelection()
+        self.lblIdValor.setText("(automático)")
+        self.dtFecha.setDate(date.today())
+        self.cmbAlimento.setCurrentIndex(0)
+        self.cmbTipoComida.setCurrentIndex(0)
+        self.dspnGramos.setValue(self.dspnGramos.minimum())
+
+    def cargar_seleccion(self):
+        elegido=self._celda_elegida(self.tblConsumos)
+        if elegido is None:return
+        historial=self._principal.get_controlador_consumo().obtener_historial(self.cmbPersona.currentData(),date.min,date.max)
+        for consumo in historial:
+            if consumo.get_id()==int(elegido):
+                self._id=consumo.get_id()
+                self.lblIdValor.setText(elegido)
+                self.cmbAlimento.setCurrentIndex(self.cmbAlimento.findData(consumo.get_id_alimento()))
+                self.cmbTipoComida.setCurrentText(consumo.get_tipo_comida().name)
+                self.dspnGramos.setValue(consumo.get_cantidad_gramos())
+
+    def pedir_datos_consumo(self):
         c=Consumo()
-        existentes=list(map(lambda x:x.get_id(),cc.obtener_historial(id,date.min,date.max)))
-        id_consumo=self._pedir_campo("Id del consumo",lambda v:self._no_repetido(c.validar_id(v),existentes,"id"))
-        fecha=self._pedir_campo("Fecha (AAAA-MM-DD, vacío = hoy)",lambda v:c.validar_fecha(v.strip() or date.today()))
-        id_alimento=self._pedir_campo("Id del alimento",lambda v:ca.buscar_alimento(c.validar_id_alimento(v)).get_id())
-        gramos=self._pedir_campo("Cantidad (g)",c.validar_cantidad_gramos)
-        tipo=self._pedir_campo(f"Tipo de comida ({self._lista_enum(TipoComida)})",c.validar_tipo_comida)
-        cc.registrar_consumo(id,Consumo(id_consumo,fecha,id_alimento,gramos,tipo))
-        self.mostrar_mensaje("Consumo registrado.")
+        id=self._dato_elegido(self.cmbPersona,"persona")
+        fecha=self._validar_campo(self.dtFecha,c.validar_fecha,self.dtFecha.date().toPyDate())
+        id_alimento=self._dato_elegido(self.cmbAlimento,"alimento")
+        tipo=self._validar_campo(self.cmbTipoComida,c.validar_tipo_comida,self.cmbTipoComida.currentText())
+        self._principal.get_controlador_consumo().registrar_consumo(id,Consumo(0,fecha,id_alimento,self.dspnGramos.value(),tipo))
+        self._terminar("Consumo registrado.")
 
-    def mostrar_historial(self,consumos:list[Consumo])->None:self._mostrar_lista(consumos)
-    def mostrar_resumen_diario(self,totales:InformacionNutricional)->None:self.mostrar_mensaje(f"  {totales}")
+    def modificar(self):
+        #de un consumo ya registrado solo se corrige la cantidad
+        self._exigir_seleccion(self._id)
+        self._principal.get_controlador_consumo().modificar_consumo(self.cmbPersona.currentData(),self._id,self.dspnGramos.value())
+        self._terminar("Cantidad modificada.")
+
+    def eliminar(self):
+        self._exigir_seleccion(self._id)
+        if not self._confirmar("¿Eliminar el consumo seleccionado?"):return
+        self._principal.get_controlador_consumo().eliminar_consumo(self.cmbPersona.currentData(),self._id)
+        self._terminar("Consumo eliminado.")
+
+    def _terminar(self,mensaje):
+        self.mostrar_mensaje(mensaje)
+        self._actualizar()
+
+    def _actualizar(self):
+        self._id=0   #al recargar la tabla ya no hay fila elegida
+        id=self.cmbPersona.currentData()
+        if not id:return self.mostrar_historial([])
+        cc=self._principal.get_controlador_consumo()
+        self.mostrar_historial(cc.obtener_historial(id,self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate()))
+        self.mostrar_resumen_diario(cc.calcular_totales_del_dia(id,self.dtFecha.date().toPyDate()))
+
+    def _fila(self,consumo):
+        alimento=self._principal.get_controlador_alimento().buscar_alimento(consumo.get_id_alimento())
+        calorias=consumo.calcular_nutrientes(alimento).obtener(TipoNutriente.CALORIAS)
+        return [consumo.get_id(),consumo.get_fecha(),consumo.get_tipo_comida().name,alimento.get_nombre(),
+                f"{consumo.get_cantidad_gramos():g}",f"{calorias:.1f}"]
+
+    def mostrar_historial(self,consumos):self._llenar_tabla(self.tblConsumos,map(self._fila,consumos))
+    def mostrar_resumen_diario(self,totales):self.lblResumenDiario.setText(str(totales).replace(" | ","\n"))

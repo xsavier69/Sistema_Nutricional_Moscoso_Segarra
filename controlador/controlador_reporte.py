@@ -1,22 +1,19 @@
 from datetime import date
 from functools import reduce
-from modelo.enumeraciones import TipoComida,TipoNutriente
+from modelo.enumeraciones import TipoNutriente
 from modelo.informacion_nutricional import InformacionNutricional
 from modelo.reporte import Reporte
-from controlador.controlador_persona import ControladorPersona
-from controlador.controlador_alimento import ControladorAlimento
-from controlador.controlador_seguimiento import ControladorSeguimiento
 
 class ControladorReporte:
-    def __init__(self,controlador_persona:ControladorPersona,controlador_alimento:ControladorAlimento,controlador_seguimiento:ControladorSeguimiento):
+    def __init__(self,controlador_persona,controlador_alimento,controlador_seguimiento):
         self._controlador_persona=controlador_persona
         self._controlador_alimento=controlador_alimento
         self._controlador_seguimiento=controlador_seguimiento
 
     def _dias(self,persona,desde,hasta):
-        return sorted({c.get_fecha() for c in persona.obtener_consumos(desde,hasta)})
+        return sorted(set(map(lambda c:c.get_fecha(),persona.obtener_consumos(desde,hasta))))
 
-    def reporte_historial(self,id:str,desde:date,hasta:date,tipo:TipoComida|None)->Reporte:
+    def reporte_historial(self,id,desde,hasta,tipo):
         """Filtro: consumos del periodo, de un tipo de comida o de todos (tipo None)."""
         persona=self._controlador_persona.buscar_persona(id)
         reporte=Reporte(f"Historial de {persona.get_nombre()} del {desde} al {hasta}",["Fecha","Comida","Alimento","Gramos","Calorías"])
@@ -26,7 +23,7 @@ class ControladorReporte:
                                   f"{c.calcular_nutrientes(alimento).obtener(TipoNutriente.CALORIAS):.1f}"])
         return reporte
 
-    def reporte_sobre_umbral(self,id:str,nutriente:TipoNutriente,umbral:float)->Reporte:
+    def reporte_sobre_umbral(self,id,nutriente,umbral):
         """Filtro: días en que el total del nutriente supera el umbral."""
         persona=self._controlador_persona.buscar_persona(id)
         reporte=Reporte(f"Días de {persona.get_nombre()} con {nutriente.name} sobre {umbral:g}",["Fecha",nutriente.name])
@@ -36,20 +33,22 @@ class ControladorReporte:
             if valor>umbral:reporte.agregar_fila([dia,f"{valor:.1f}"])
         return reporte
 
-    def reporte_por_categoria(self,id:str,desde:date,hasta:date)->Reporte:
+    def reporte_por_categoria(self,id,desde,hasta):
         """Agrupación: gramos y calorías consumidos por categoría de alimento."""
         persona=self._controlador_persona.buscar_persona(id)
-        grupos={}   #categoria -> [gramos, calorias]
+        gramos={}     #categoria -> gramos consumidos
+        calorias={}   #categoria -> calorías consumidas
         for c in persona.obtener_consumos(desde,hasta):
             alimento=self._controlador_alimento.buscar_alimento(c.get_id_alimento())
-            gramos,calorias=grupos.get(alimento.get_categoria(),[0,0])
-            grupos[alimento.get_categoria()]=[gramos+c.get_cantidad_gramos(),calorias+c.calcular_nutrientes(alimento).obtener(TipoNutriente.CALORIAS)]
+            categoria=alimento.get_categoria()
+            gramos[categoria]=gramos.get(categoria,0)+c.get_cantidad_gramos()
+            calorias[categoria]=calorias.get(categoria,0)+c.calcular_nutrientes(alimento).obtener(TipoNutriente.CALORIAS)
         reporte=Reporte(f"Consumo por categoría de {persona.get_nombre()} del {desde} al {hasta}",["Categoría","Gramos","Calorías"])
-        for categoria,(gramos,calorias) in sorted(grupos.items(),key=lambda par:par[0].name):
-            reporte.agregar_fila([categoria.name,f"{gramos:g}",f"{calorias:.1f}"])
+        for categoria in sorted(gramos,key=lambda cat:cat.name):
+            reporte.agregar_fila([categoria.name,f"{gramos[categoria]:g}",f"{calorias[categoria]:.1f}"])
         return reporte
 
-    def reporte_promedio(self,id:str,desde:date,hasta:date)->Reporte:
+    def reporte_promedio(self,id,desde,hasta):
         """Valor calculado: promedio diario de cada nutriente en los días con consumos."""
         persona=self._controlador_persona.buscar_persona(id)
         dias=self._dias(persona,desde,hasta)
@@ -60,7 +59,7 @@ class ControladorReporte:
         for n in TipoNutriente:reporte.agregar_fila([n.name,f"{promedio.obtener(n):.1f}"])
         return reporte
 
-    def reporte_cumplimiento(self,desde:date,hasta:date)->Reporte:
+    def reporte_cumplimiento(self,desde,hasta):
         """Combinado: objetivos de todas las personas, si se cumplen y su porcentaje."""
         reporte=Reporte(f"Cumplimiento de objetivos del {desde} al {hasta}",["Persona","Objetivo","Cumple","Cumplimiento %"])
         buscar=self._controlador_alimento.buscar_alimento

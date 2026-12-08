@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>frmAyuda</class>
+ <widget class="QWidget" name="frmAyuda">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>960</width>
+    <height>560</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Ayuda</string>
+  </property>
+  <property name="styleSheet">
+   <string>* { color: #000000; }</string>
+  </property>
+  <property name="font">
+   <font>
+    <family>Segoe UI</family>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayoutCentral">
+   <property name="spacing">
+    <number>10</number>
+   </property>
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblTitulo">
+     <property name="text">
+      <string>Ayuda</string>
+     </property>
+     <property name="font">
+      <font>
+       <family>Segoe UI</family>
+       <pointsize>14</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTextEdit" name="txaAyuda">
+     <property name="readOnly">
+      <bool>true</bool>
+     </property>
+     <property name="html">
+      <string>&lt;h3&gt;Uso del sistema&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Inicio de sesión:&lt;/b&gt; ingrese su usuario y clave. Si no hay cuentas, primero se registra el administrador.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Menú principal:&lt;/b&gt; siempre visible arriba; cada pantalla se abre dentro de la ventana principal. El administrador tiene todas las funciones; el usuario solo las suyas. La barra de herramientas tiene las más usadas.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Personas:&lt;/b&gt; registrar, modificar y eliminar personas (administrador); ver y modificar el propio perfil.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Peso:&lt;/b&gt; registrar el peso en una fecha y ver su evolución.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Alimentos y recetas:&lt;/b&gt; catálogo con información nutricional por 100 g; las recetas se calculan desde sus ingredientes.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Consumos:&lt;/b&gt; registrar lo que se come, ver el historial y el resumen del día.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Objetivos:&lt;/b&gt; objetivos nutricionales o de peso y su evaluación en un periodo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Alertas y reglas:&lt;/b&gt; las reglas (administrador) generan alertas al revisar un día.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Reportes:&lt;/b&gt; elija el reporte, complete sus parámetros y presione Generar; Exportar lo guarda en un archivo .dat. Los identificadores se asignan solos.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Botones:&lt;/b&gt; Nuevo limpia el formulario, Guardar registra, Modificar guarda cambios, Eliminar borra el registro seleccionado, Limpiar vacía los campos y Volver regresa al menú principal.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Fechas:&lt;/b&gt; formato dd/MM/yyyy. Los decimales aceptan punto o coma.&lt;/p&gt;</string>
+     </property>
+    </widget>
+   </item>
+   <item alignment="Qt::AlignRight">
+    <widget class="QWidget" name="wgtBotones">
+     <layout class="QHBoxLayout" name="horizontalLayoutBotones">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QPushButton" name="btnAceptar">
+        <property name="text">
+         <string>Aceptar</string>
+        </property>
+        <property name="toolTip">
+         <string>Cerrar la ayuda</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

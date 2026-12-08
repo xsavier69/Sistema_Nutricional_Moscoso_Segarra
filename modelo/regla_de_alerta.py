@@ -1,15 +1,13 @@
-from datetime import date
 from excepciones.dato_invalido_error import DatoInvalidoError
 from modelo.conversiones import a_texto,a_numero,a_opcion
 from modelo.enumeraciones import TipoNutriente,TipoRegla
 from modelo.alerta import Alerta
-from modelo.persona import Persona
 
 class ReglaDeAlerta:
     GRAVEDAD_MINIMA=1
     GRAVEDAD_MAXIMA=5
 
-    def __init__(self,nombre:str="",tipo:TipoRegla=TipoRegla.LIMITE_MAXIMO,nutriente:TipoNutriente|None=None,limite:float=0,gravedad:int=1):
+    def __init__(self,nombre="",tipo=TipoRegla.LIMITE_MAXIMO,nutriente=None,limite=0,gravedad=1):
         self._nombre=nombre
         self._tipo=tipo
         self._nutriente=nutriente
@@ -17,6 +15,10 @@ class ReglaDeAlerta:
         self._gravedad=gravedad
 
     def get_nombre(self):return self._nombre
+    def get_tipo(self):return self._tipo
+    def get_nutriente(self):return self._nutriente
+    def get_limite(self):return self._limite
+    def get_gravedad(self):return self._gravedad
 
     def validar_nombre(self,valor):return a_texto(valor,"nombre")
     def validar_tipo(self,valor):return a_opcion(valor,TipoRegla,"tipo de regla")
@@ -28,16 +30,16 @@ class ReglaDeAlerta:
             raise DatoInvalidoError("gravedad",texto)
         return int(texto)
 
-    def usa_nutriente(self,tipo:TipoRegla)->bool:
+    def usa_nutriente(self,tipo):
         return tipo in (TipoRegla.LIMITE_MAXIMO,TipoRegla.LIMITE_MINIMO)
 
-    def validar(self)->None:
+    def validar(self):
         self.validar_nombre(self._nombre)
         if self.usa_nutriente(self.validar_tipo(self._tipo)):self.validar_nutriente(self._nutriente)
         self.validar_limite(self._limite)
         self.validar_gravedad(self._gravedad)
 
-    def evaluar(self,persona:Persona,fecha:date,buscar_alimento)->Alerta|None:
+    def evaluar(self,persona,fecha,buscar_alimento):
         """Devuelve la alerta generada, o None si la regla se cumple ese día."""
         mensaje=None
         match self._tipo:

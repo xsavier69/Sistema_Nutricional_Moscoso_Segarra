@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>frmRegla</class>
+ <widget class="QWidget" name="frmRegla">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>960</width>
+    <height>560</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Reglas de alerta</string>
+  </property>
+  <property name="styleSheet">
+   <string>* { color: #000000; }</string>
+  </property>
+  <property name="font">
+   <font>
+    <family>Segoe UI</family>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayoutCentral">
+   <property name="spacing">
+    <number>10</number>
+   </property>
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblTitulo">
+     <property name="text">
+      <string>Reglas de alerta</string>
+     </property>
+     <property name="font">
+      <font>
+       <family>Segoe UI</family>
+       <pointsize>14</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grpDatosRegla">
+     <property name="title">
+      <string>Datos de la regla</string>
+     </property>
+     <layout class="QFormLayout" name="formLayoutDatosRegla">
+      <property name="horizontalSpacing">
+       <number>10</number>
+      </property>
+      <property name="verticalSpacing">
+       <number>10</number>
+      </property>
+      <item row="0" column="0">
+       <widget class="QLabel" name="lblNombre">
+        <property name="text">
+         <string>Nombre:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="txtNombre">
+        <property name="placeholderText">
+         <string>Ingrese el nombre de la regla</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lblTipoRegla">
+        <property name="text">
+         <string>Tipo:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cmbTipoRegla">
+        <item>
+         <property name="text">
+          <string>Seleccione...</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>LIMITE_MAXIMO</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>LIMITE_MINIMO</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>BALANCE_CALORICO</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>COMIDAS_MINIMAS</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lblNutriente">
+        <property name="text">
+         <string>Nutriente:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QComboBox" name="cmbNutriente">
+        <item>
+         <property name="text">
+          <string>Seleccione...</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>CALORIAS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>PROTEINAS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>CARBOHIDRATOS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>GRASAS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>AZUCARES</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>FIBRA</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>SODIO</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lblLimite">
+        <property name="text">
+         <string>Límite:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QDoubleSpinBox" name="dspnLimite">
+        <property name="decimals">
+         <number>1</number>
+        </property>
+        <property name="minimum">
+         <double>0</double>
+        </property>
+        <property name="maximum">
+         <double>100000</double>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lblGravedad">
+        <property name="text">
+         <string>Gravedad (1 a 5):</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="spnGravedad">
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>5</number>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="tblReglas">
+     <property name="editTriggers">
+      <set>QAbstractItemView::NoEditTriggers</set>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
+     </property>
+     <property name="selectionMode">
+      <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="alternatingRowColors">
+      <bool>false</bool>
+     </property>
+     <attribute name="horizontalHeaderStretchLastSection">
+      <bool>true</bool>
+     </attribute>
+     <attribute name="verticalHeaderVisible">
+      <bool>false</bool>
+     </attribute>
+     <property name="columnCount">
+      <number>5</number>
+     </property>
+     <column>
+      <property name="text">
+       <string>Nombre</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Tipo</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Nutriente</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Límite</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Gravedad</string>
+      </property>
+     </column>
+    </widget>
+   </item>
+   <item alignment="Qt::AlignRight">
+    <widget class="QWidget" name="wgtBotones">
+     <layout class="QHBoxLayout" name="horizontalLayoutBotones">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QPushButton" name="btnNuevo">
+        <property name="text">
+         <string>Nuevo</string>
+        </property>
+        <property name="toolTip">
+         <string>Limpiar el formulario para un registro nuevo</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnGuardar">
+        <property name="text">
+         <string>Guardar</string>
+        </property>
+        <property name="toolTip">
+         <string>Guardar el registro nuevo</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnEliminar">
+        <property name="text">
+         <string>Eliminar</string>
+        </property>
+        <property name="toolTip">
+         <string>Eliminar el registro seleccionado</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLimpiar">
+        <property name="text">
+         <string>Limpiar</string>
+        </property>
+        <property name="toolTip">
+         <string>Vaciar todos los campos</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnVolver">
+        <property name="text">
+         <string>Volver</string>
+        </property>
+        <property name="toolTip">
+         <string>Volver al menú principal</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

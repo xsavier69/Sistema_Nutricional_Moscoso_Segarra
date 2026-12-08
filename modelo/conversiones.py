@@ -11,7 +11,7 @@ def a_texto(valor,campo):
 
 def a_numero(valor,campo,minimo=0,estricto=False):
     try:numero=float(str(valor).strip().replace(",","."))
-    except ValueError:raise DatoInvalidoError(campo,str(valor)) from None
+    except ValueError:raise DatoInvalidoError(campo,str(valor))
     if not math.isfinite(numero) or numero<minimo or (estricto and numero==minimo):
         raise DatoInvalidoError(campo,str(valor))
     return numero
@@ -19,9 +19,18 @@ def a_fecha(valor,campo,permitir_futura=True):
     if isinstance(valor,date):fecha=valor
     else:
         try:fecha=date.fromisoformat(str(valor).strip())
-        except ValueError:raise DatoInvalidoError(campo,str(valor)) from None
+        except ValueError:raise DatoInvalidoError(campo,str(valor))
     if not permitir_futura and fecha>date.today():raise DatoInvalidoError(campo,str(valor))
     return fecha
+
+def a_id(valor,campo="id"):
+    texto=str(valor).strip()
+    if not texto.isdigit() or int(texto)==0:raise DatoInvalidoError(campo,texto)
+    return int(texto)
+
+def siguiente_id(elementos):
+    #autoincremental: uno más que el mayor id existente
+    return max(map(lambda e:e.get_id(),elementos),default=0)+1
 
 def a_opcion(valor,enumeracion,campo):
     #acepta el miembro, su nombre o su número de menú (desde 1)

@@ -1,31 +1,32 @@
-from datetime import date
 from modelo.conversiones import a_numero
 from modelo.objetivo import Objetivo
-from modelo.persona import Persona
 
 class ObjetivoPeso(Objetivo):
-    def __init__(self,id:str="",fecha_inicio:date|None=None,fecha_fin:date|None=None,peso_meta_kg:float=0,tolerancia_kg:float=0):
+    def __init__(self,id=0,fecha_inicio=None,fecha_fin=None,peso_meta_kg=0,tolerancia_kg=0):
         super().__init__(id,fecha_inicio,fecha_fin)
         self._peso_meta_kg=peso_meta_kg
         self._tolerancia_kg=tolerancia_kg
 
     def validar_peso_meta_kg(self,valor):return a_numero(valor,"peso meta",estricto=True)
     def validar_tolerancia_kg(self,valor):return a_numero(valor,"tolerancia")
-    def validar(self)->None:
+    def validar(self):
         super().validar()
         self.validar_peso_meta_kg(self._peso_meta_kg)
         self.validar_tolerancia_kg(self._tolerancia_kg)
 
     def _pesos(self,persona,desde,hasta):
         #pesos registrados dentro del periodo, en orden de fecha
-        return [p for f,p in persona.get_historial_peso().items() if desde<=f<=hasta]
+        pesos=[]
+        for fecha,peso in persona.get_historial_peso().items():
+            if desde<=fecha<=hasta:pesos.append(peso)
+        return pesos
 
     #buscar_alimento no se usa con el peso, pero mantiene la firma común de Objetivo
-    def evaluar(self,persona:Persona,desde:date,hasta:date,buscar_alimento=None)->bool:
+    def evaluar(self,persona,desde,hasta,buscar_alimento=None):
         pesos=self._pesos(persona,desde,hasta)
         return bool(pesos) and abs(pesos[-1]-self._peso_meta_kg)<=self._tolerancia_kg
 
-    def calcular_cumplimiento(self,persona:Persona,desde:date,hasta:date,buscar_alimento=None)->float:
+    def calcular_cumplimiento(self,persona,desde,hasta,buscar_alimento=None):
         """100 si el último peso está en la meta; si no, el avance desde el primer peso del periodo."""
         pesos=self._pesos(persona,desde,hasta)
         if not pesos:return 0.0

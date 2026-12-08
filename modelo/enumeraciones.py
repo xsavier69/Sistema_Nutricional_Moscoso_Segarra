@@ -5,13 +5,13 @@ class NivelActividad(Enum):
     LIGERO=1.375
     MODERADO=1.55
     INTENSO=1.725
-    def obtener_factor(self)->float:return self.value
+    def obtener_factor(self):return self.value
 
 class Rol(Enum):
     ADMINISTRADOR=auto()
     USUARIO=auto()
 
-    def opciones_permitidas(self)->list[int]:
+    def opciones_permitidas(self):
         """Números de las funciones del menú que ve cada rol (la numeración la usa la vista).
         Solo administrador: 5-8 personas, 12-15 alimentos, 25-27 reglas, 32 cumplimiento, 33 respaldo."""
         todas=list(range(1,34))

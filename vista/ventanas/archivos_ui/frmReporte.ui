@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>frmReporte</class>
+ <widget class="QWidget" name="frmReporte">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>960</width>
+    <height>560</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Reportes</string>
+  </property>
+  <property name="styleSheet">
+   <string>* { color: #000000; }</string>
+  </property>
+  <property name="font">
+   <font>
+    <family>Segoe UI</family>
+    <pointsize>10</pointsize>
+   </font>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayoutCentral">
+   <property name="spacing">
+    <number>10</number>
+   </property>
+   <property name="leftMargin">
+    <number>20</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>20</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblTitulo">
+     <property name="text">
+      <string>Reportes</string>
+     </property>
+     <property name="font">
+      <font>
+       <family>Segoe UI</family>
+       <pointsize>14</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="grpParametros">
+     <property name="title">
+      <string>Parámetros del reporte</string>
+     </property>
+     <layout class="QFormLayout" name="formLayoutParametros">
+      <property name="horizontalSpacing">
+       <number>10</number>
+      </property>
+      <property name="verticalSpacing">
+       <number>10</number>
+      </property>
+      <item row="0" column="0">
+       <widget class="QLabel" name="lblTipoReporte">
+        <property name="text">
+         <string>Reporte:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="cmbTipoReporte">
+        <item>
+         <property name="text">
+          <string>Seleccione...</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Historial de consumos</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Días sobre un umbral</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Consumo por categoría</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Promedio diario</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Cumplimiento de objetivos</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="lblPersona">
+        <property name="text">
+         <string>Persona:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="cmbPersona">
+        <item>
+         <property name="text">
+          <string>Seleccione...</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="lblDesde">
+        <property name="text">
+         <string>Desde:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QDateEdit" name="dtDesde">
+        <property name="displayFormat">
+         <string>dd/MM/yyyy</string>
+        </property>
+        <property name="calendarPopup">
+         <bool>true</bool>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>130</width>
+          <height>0</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="lblHasta">
+        <property name="text">
+         <string>Hasta:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QDateEdit" name="dtHasta">
+        <property name="displayFormat">
+         <string>dd/MM/yyyy</string>
+        </property>
+        <property name="calendarPopup">
+         <bool>true</bool>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>130</width>
+          <height>0</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="lblTipoComida">
+        <property name="text">
+         <string>Tipo de comida:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QComboBox" name="cmbTipoComida">
+        <item>
+         <property name="text">
+          <string>Seleccione...</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Todas</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>DESAYUNO</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>ALMUERZO</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>CENA</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>REFRIGERIO</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="lblNutriente">
+        <property name="text">
+         <string>Nutriente:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1">
+       <widget class="QComboBox" name="cmbNutriente">
+        <item>
+         <property name="text">
+          <string>Seleccione...</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>CALORIAS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>PROTEINAS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>CARBOHIDRATOS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>GRASAS</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>AZUCARES</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>FIBRA</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>SODIO</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="6" column="0">
+       <widget class="QLabel" name="lblUmbral">
+        <property name="text">
+         <string>Umbral:</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>10</pointsize>
+         </font>
+        </property>
+       </widget>
+      </item>
+      <item row="6" column="1">
+       <widget class="QDoubleSpinBox" name="dspnUmbral">
+        <property name="decimals">
+         <number>1</number>
+        </property>
+        <property name="minimum">
+         <double>0</double>
+        </property>
+        <property name="maximum">
+         <double>100000</double>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lblTituloReporte">
+     <property name="text">
+      <string>Reporte sin generar</string>
+     </property>
+     <property name="font">
+      <font>
+       <family>Segoe UI</family>
+       <pointsize>11</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="tblReporte">
+     <property name="editTriggers">
+      <set>QAbstractItemView::NoEditTriggers</set>
+     </property>
+     <property name="selectionBehavior">
+      <enum>QAbstractItemView::SelectRows</enum>
+     </property>
+     <property name="selectionMode">
+      <enum>QAbstractItemView::SingleSelection</enum>
+     </property>
+     <property name="alternatingRowColors">
+      <bool>false</bool>
+     </property>
+     <attribute name="horizontalHeaderStretchLastSection">
+      <bool>true</bool>
+     </attribute>
+     <attribute name="verticalHeaderVisible">
+      <bool>false</bool>
+     </attribute>
+     <property name="columnCount">
+      <number>1</number>
+     </property>
+     <column>
+      <property name="text">
+       <string>Resultado</string>
+      </property>
+     </column>
+    </widget>
+   </item>
+   <item alignment="Qt::AlignRight">
+    <widget class="QWidget" name="wgtBotones">
+     <layout class="QHBoxLayout" name="horizontalLayoutBotones">
+      <property name="spacing">
+       <number>10</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QPushButton" name="btnGenerar">
+        <property name="text">
+         <string>Generar</string>
+        </property>
+        <property name="toolTip">
+         <string>Generar el reporte con los parámetros</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnGraficar">
+        <property name="text">
+         <string>Graficar</string>
+        </property>
+        <property name="toolTip">
+         <string>Mostrar el reporte en un gráfico de barras</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnExportar">
+        <property name="text">
+         <string>Exportar</string>
+        </property>
+        <property name="toolTip">
+         <string>Guardar el reporte en un archivo .dat</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnLimpiar">
+        <property name="text">
+         <string>Limpiar</string>
+        </property>
+        <property name="toolTip">
+         <string>Vaciar los parámetros y el reporte</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnVolver">
+        <property name="text">
+         <string>Volver</string>
+        </property>
+        <property name="toolTip">
+         <string>Volver al menú principal</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

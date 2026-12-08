@@ -4,7 +4,7 @@ from excepciones.persistencia_error import PersistenciaError
 
 class Serializador:
 
-    def serializar(self,objeto,ruta:str)->None:
+    def serializar(self,objeto,ruta):
         #escribe en un temporal y lo reemplaza de golpe: un corte nunca deja el archivo a medias
         temporal=ruta+".tmp"
         try:
@@ -12,12 +12,12 @@ class Serializador:
             with open(temporal,"wb") as archivo:pickle.dump(objeto,archivo)
             os.replace(temporal,ruta)
         except OSError as e:
-            raise PersistenciaError(ruta,str(e)) from e
+            raise PersistenciaError(ruta,str(e))
 
-    def deserializar(self,ruta:str):
+    def deserializar(self,ruta):
         try:
             with open(ruta,"rb") as archivo:return pickle.load(archivo)
-        except (OSError,pickle.UnpicklingError,EOFError) as e:
-            raise PersistenciaError(ruta,"archivo dañado o ilegible") from e
+        except (OSError,pickle.UnpicklingError,EOFError):
+            raise PersistenciaError(ruta,"archivo dañado o ilegible")
 
-    def existe_archivo(self,ruta:str)->bool:return os.path.isfile(ruta)
+    def existe_archivo(self,ruta):return os.path.isfile(ruta)
