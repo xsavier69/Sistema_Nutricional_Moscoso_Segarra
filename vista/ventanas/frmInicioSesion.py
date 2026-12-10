@@ -12,8 +12,8 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 class Ui_frmInicioSesion(object):
     def setupUi(self, frmInicioSesion):
         frmInicioSesion.setObjectName("frmInicioSesion")
-        frmInicioSesion.resize(720, 400)
-        frmInicioSesion.setMinimumSize(QtCore.QSize(720, 400))
+        frmInicioSesion.resize(380, 260)
+        frmInicioSesion.setMinimumSize(QtCore.QSize(360, 240))
         icon = QtGui.QIcon()
         icon.addPixmap(QtGui.QPixmap("images/logo.png"), QtGui.QIcon.Mode.Normal, QtGui.QIcon.State.Off)
         frmInicioSesion.setWindowIcon(icon)
