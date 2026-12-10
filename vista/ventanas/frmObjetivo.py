@@ -260,9 +260,6 @@ class Ui_frmObjetivo(object):
         self.horizontalLayoutBotones.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayoutBotones.setSpacing(10)
         self.horizontalLayoutBotones.setObjectName("horizontalLayoutBotones")
-        self.btnNuevo = QtWidgets.QPushButton(parent=self.wgtBotones)
-        self.btnNuevo.setObjectName("btnNuevo")
-        self.horizontalLayoutBotones.addWidget(self.btnNuevo)
         self.btnGuardar = QtWidgets.QPushButton(parent=self.wgtBotones)
         self.btnGuardar.setObjectName("btnGuardar")
         self.horizontalLayoutBotones.addWidget(self.btnGuardar)
@@ -278,12 +275,14 @@ class Ui_frmObjetivo(object):
         self.verticalLayoutCentral.addWidget(self.wgtBotones, 0, QtCore.Qt.AlignmentFlag.AlignRight)
 
         self.retranslateUi(frmObjetivo)
+        self.rbtNutricional.toggled['bool'].connect(self.grpObjetivoNutricional.setVisible) # type: ignore
+        self.rbtPeso.toggled['bool'].connect(self.grpObjetivoPeso.setVisible) # type: ignore
         QtCore.QMetaObject.connectSlotsByName(frmObjetivo)
 
     def retranslateUi(self, frmObjetivo):
         _translate = QtCore.QCoreApplication.translate
         frmObjetivo.setWindowTitle(_translate("frmObjetivo", "Objetivos y evaluación"))
-        frmObjetivo.setStyleSheet(_translate("frmObjetivo", "* { color: #000000; }"))
+        frmObjetivo.setStyleSheet(_translate("frmObjetivo", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmObjetivo", "Objetivos y evaluación"))
         self.grpDatosObjetivo.setTitle(_translate("frmObjetivo", "Datos del objetivo"))
         self.lblPersona.setText(_translate("frmObjetivo", "Persona:"))
@@ -331,8 +330,6 @@ class Ui_frmObjetivo(object):
         item.setText(_translate("frmObjetivo", "Cumple"))
         item = self.tblObjetivos.horizontalHeaderItem(4)
         item.setText(_translate("frmObjetivo", "Cumplimiento %"))
-        self.btnNuevo.setText(_translate("frmObjetivo", "Nuevo"))
-        self.btnNuevo.setToolTip(_translate("frmObjetivo", "Limpiar el formulario para un registro nuevo"))
         self.btnGuardar.setText(_translate("frmObjetivo", "Guardar"))
         self.btnGuardar.setToolTip(_translate("frmObjetivo", "Guardar el registro nuevo"))
         self.btnEliminar.setText(_translate("frmObjetivo", "Eliminar"))

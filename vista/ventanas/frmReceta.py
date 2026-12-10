@@ -154,9 +154,6 @@ class Ui_frmReceta(object):
         self.horizontalLayoutBotones.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayoutBotones.setSpacing(10)
         self.horizontalLayoutBotones.setObjectName("horizontalLayoutBotones")
-        self.btnNuevo = QtWidgets.QPushButton(parent=self.wgtBotones)
-        self.btnNuevo.setObjectName("btnNuevo")
-        self.horizontalLayoutBotones.addWidget(self.btnNuevo)
         self.btnGuardar = QtWidgets.QPushButton(parent=self.wgtBotones)
         self.btnGuardar.setObjectName("btnGuardar")
         self.horizontalLayoutBotones.addWidget(self.btnGuardar)
@@ -180,7 +177,7 @@ class Ui_frmReceta(object):
     def retranslateUi(self, frmReceta):
         _translate = QtCore.QCoreApplication.translate
         frmReceta.setWindowTitle(_translate("frmReceta", "Registro de recetas"))
-        frmReceta.setStyleSheet(_translate("frmReceta", "* { color: #000000; }"))
+        frmReceta.setStyleSheet(_translate("frmReceta", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmReceta", "Registro de recetas"))
         self.grpDatosReceta.setTitle(_translate("frmReceta", "Datos de la receta"))
         self.lblReceta.setText(_translate("frmReceta", "Receta guardada:"))
@@ -215,8 +212,6 @@ class Ui_frmReceta(object):
         item = self.tblIngredientes.horizontalHeaderItem(2)
         item.setText(_translate("frmReceta", "Gramos"))
         self.lblPesoTotal.setText(_translate("frmReceta", "Peso total: 0 g"))
-        self.btnNuevo.setText(_translate("frmReceta", "Nuevo"))
-        self.btnNuevo.setToolTip(_translate("frmReceta", "Limpiar el formulario para un registro nuevo"))
         self.btnGuardar.setText(_translate("frmReceta", "Guardar"))
         self.btnGuardar.setToolTip(_translate("frmReceta", "Guardar el registro nuevo"))
         self.btnModificar.setText(_translate("frmReceta", "Modificar"))

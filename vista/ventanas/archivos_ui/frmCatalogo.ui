@@ -14,7 +14,7 @@
    <string>Catálogo de alimentos</string>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>

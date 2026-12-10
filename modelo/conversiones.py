@@ -23,6 +23,8 @@ def a_fecha(valor,campo,permitir_futura=True):
     if not permitir_futura and fecha>date.today():raise DatoInvalidoError(campo,str(valor))
     return fecha
 
+def texto_fecha(fecha):return fecha.strftime("%d/%m/%Y")   #igual que en los campos de fecha de las ventanas
+
 def a_id(valor,campo="id"):
     texto=str(valor).strip()
     if not texto.isdigit() or int(texto)==0:raise DatoInvalidoError(campo,texto)

@@ -15,7 +15,7 @@ class Reporte:
         if len(valores)!=len(self._encabezados):raise DatoInvalidoError("fila",str(valores))
         self._filas.append(list(map(str,valores)))
 
-    def exportar_dat(self,ruta):Serializador().serializar(self,ruta)
+    def exportar_dat(self,ruta):Serializador().escribir_texto(str(self),ruta)   #texto: se abre con el Bloc de notas
 
     def __str__(self):
         texto=self._titulo+"\n"+" | ".join(self._encabezados)

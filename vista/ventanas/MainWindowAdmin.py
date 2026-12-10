@@ -191,7 +191,7 @@ class Ui_MainWindowAdmin(object):
     def retranslateUi(self, MainWindowAdmin):
         _translate = QtCore.QCoreApplication.translate
         MainWindowAdmin.setWindowTitle(_translate("MainWindowAdmin", "::SISTEMA NUTRICIONAL:: Menú principal - Administrador"))
-        MainWindowAdmin.setStyleSheet(_translate("MainWindowAdmin", "* { color: #000000; }"))
+        MainWindowAdmin.setStyleSheet(_translate("MainWindowAdmin", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("MainWindowAdmin", "SISTEMA DE SEGUIMIENTO NUTRICIONAL"))
         self.lblSesionActiva.setText(_translate("MainWindowAdmin", "Sesión: - (Administrador)"))
         self.mnuArchivo.setTitle(_translate("MainWindowAdmin", "&Archivo"))

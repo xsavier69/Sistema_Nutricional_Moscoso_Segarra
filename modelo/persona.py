@@ -40,7 +40,11 @@ class Persona:
     def get_objetivos(self):return list(self._objetivos)
 
     def validar_nombre(self,valor):return a_texto(valor,"nombre")
-    def validar_fecha_nacimiento(self,valor):return a_fecha(valor,"fecha de nacimiento",permitir_futura=False)
+    def validar_fecha_nacimiento(self,valor):
+        fecha=a_fecha(valor,"fecha de nacimiento",permitir_futura=False)
+        #con menos de un año los cálculos de metabolismo y calorías no tienen sentido
+        if (date.today()-fecha).days<365:raise DatoInvalidoError("fecha de nacimiento",str(valor))
+        return fecha
     def validar_fecha_peso(self,valor):return a_fecha(valor,"fecha del peso",permitir_futura=False)
     def validar_sexo(self,valor):
         sexo=str(valor).strip().upper()

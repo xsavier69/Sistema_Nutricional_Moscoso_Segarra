@@ -1,6 +1,6 @@
 from datetime import date
 from excepciones.dato_invalido_error import DatoInvalidoError
-from modelo.conversiones import a_fecha
+from modelo.conversiones import a_fecha,texto_fecha
 
 class Objetivo:
     def __init__(self,id=0,fecha_inicio=None,fecha_fin=None):
@@ -36,4 +36,4 @@ class Objetivo:
         return f"{persona.get_nombre()}: {self} | cumplimiento {porcentaje:.0f}%"
 
     def __str__(self):
-        return f"[{self._id}] del {self._fecha_inicio} al {self._fecha_fin}"
+        return f"[{self._id}] del {texto_fecha(self._fecha_inicio)} al {texto_fecha(self._fecha_fin)}"

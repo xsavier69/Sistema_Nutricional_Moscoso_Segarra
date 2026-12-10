@@ -24,7 +24,7 @@
     <normaloff>images/logo.png</normaloff>images/logo.png</iconset>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>

@@ -1,4 +1,4 @@
-from excepciones.dato_invalido_error import DatoInvalidoError
+from excepciones.nutricion_error import NutricionError
 from excepciones.persistencia_error import PersistenciaError
 from persistencia.gestor_archivos import GestorArchivos
 from controlador.controlador_persona import ControladorPersona
@@ -48,7 +48,7 @@ class ControladorPrincipal:
             if persona.get_nombre_usuario()==nombre_usuario and persona.get_clave()==clave:
                 self._persona_activa=persona
                 return persona
-        raise DatoInvalidoError("credenciales",nombre_usuario)
+        raise NutricionError("Usuario o clave incorrectos.")
 
     def cerrar_sesion(self):self._persona_activa=None
 

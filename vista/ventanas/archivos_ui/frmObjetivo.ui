@@ -14,7 +14,7 @@
    <string>Objetivos y evaluación</string>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>
@@ -583,16 +583,6 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="QPushButton" name="btnNuevo">
-        <property name="text">
-         <string>Nuevo</string>
-        </property>
-        <property name="toolTip">
-         <string>Limpiar el formulario para un registro nuevo</string>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QPushButton" name="btnGuardar">
         <property name="text">
          <string>Guardar</string>
@@ -638,7 +628,40 @@
   </layout>
  </widget>
  <resources/>
- <connections/>
+ <connections>
+  <connection>
+   <sender>rbtNutricional</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>grpObjetivoNutricional</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>230</x>
+     <y>300</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>700</x>
+     <y>200</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>rbtPeso</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>grpObjetivoPeso</receiver>
+   <slot>setVisible(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>380</x>
+     <y>300</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>700</x>
+     <y>200</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
  <buttongroups>
   <buttongroup name="btgTipoObjetivo"/>
  </buttongroups>

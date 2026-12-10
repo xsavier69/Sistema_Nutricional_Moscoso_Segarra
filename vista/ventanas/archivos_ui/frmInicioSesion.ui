@@ -24,7 +24,7 @@
     <normaloff>images/logo.png</normaloff>images/logo.png</iconset>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>
@@ -121,6 +121,16 @@
       </layout>
      </widget>
     </item>
+    <item>
+     <widget class="QLabel" name="lblSinCuentas">
+      <property name="text">
+       <string>No hay cuentas registradas. Primero cree la cuenta del administrador.</string>
+      </property>
+      <property name="wordWrap">
+       <bool>true</bool>
+      </property>
+     </widget>
+    </item>
     <item alignment="Qt::AlignRight">
      <widget class="QWidget" name="wgtBotones">
       <layout class="QHBoxLayout" name="horizontalLayoutBotones">
@@ -146,6 +156,16 @@
          </property>
          <property name="toolTip">
           <string>Iniciar sesión con el usuario y la clave</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnCrearAdministrador">
+         <property name="text">
+          <string>Crear administrador</string>
+         </property>
+         <property name="toolTip">
+          <string>Registrar la primera cuenta, que es la del administrador</string>
          </property>
         </widget>
        </item>

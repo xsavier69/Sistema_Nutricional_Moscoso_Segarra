@@ -194,9 +194,6 @@ class Ui_frmConsumo(object):
         self.horizontalLayoutBotones.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayoutBotones.setSpacing(10)
         self.horizontalLayoutBotones.setObjectName("horizontalLayoutBotones")
-        self.btnNuevo = QtWidgets.QPushButton(parent=self.wgtBotones)
-        self.btnNuevo.setObjectName("btnNuevo")
-        self.horizontalLayoutBotones.addWidget(self.btnNuevo)
         self.btnGuardar = QtWidgets.QPushButton(parent=self.wgtBotones)
         self.btnGuardar.setObjectName("btnGuardar")
         self.horizontalLayoutBotones.addWidget(self.btnGuardar)
@@ -220,7 +217,7 @@ class Ui_frmConsumo(object):
     def retranslateUi(self, frmConsumo):
         _translate = QtCore.QCoreApplication.translate
         frmConsumo.setWindowTitle(_translate("frmConsumo", "Registro de consumos"))
-        frmConsumo.setStyleSheet(_translate("frmConsumo", "* { color: #000000; }"))
+        frmConsumo.setStyleSheet(_translate("frmConsumo", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmConsumo", "Registro de consumos"))
         self.grpDatosConsumo.setTitle(_translate("frmConsumo", "Datos del consumo"))
         self.lblPersona.setText(_translate("frmConsumo", "Persona:"))
@@ -260,8 +257,6 @@ class Ui_frmConsumo(object):
         item.setText(_translate("frmConsumo", "Gramos"))
         item = self.tblConsumos.horizontalHeaderItem(5)
         item.setText(_translate("frmConsumo", "Calorías"))
-        self.btnNuevo.setText(_translate("frmConsumo", "Nuevo"))
-        self.btnNuevo.setToolTip(_translate("frmConsumo", "Limpiar el formulario para un registro nuevo"))
         self.btnGuardar.setText(_translate("frmConsumo", "Guardar"))
         self.btnGuardar.setToolTip(_translate("frmConsumo", "Guardar el registro nuevo"))
         self.btnModificar.setText(_translate("frmConsumo", "Modificar"))

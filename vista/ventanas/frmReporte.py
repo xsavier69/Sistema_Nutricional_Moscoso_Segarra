@@ -183,7 +183,7 @@ class Ui_frmReporte(object):
     def retranslateUi(self, frmReporte):
         _translate = QtCore.QCoreApplication.translate
         frmReporte.setWindowTitle(_translate("frmReporte", "Reportes"))
-        frmReporte.setStyleSheet(_translate("frmReporte", "* { color: #000000; }"))
+        frmReporte.setStyleSheet(_translate("frmReporte", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmReporte", "Reportes"))
         self.grpParametros.setTitle(_translate("frmReporte", "Parámetros del reporte"))
         self.lblTipoReporte.setText(_translate("frmReporte", "Reporte:"))
@@ -221,10 +221,10 @@ class Ui_frmReporte(object):
         item.setText(_translate("frmReporte", "Resultado"))
         self.btnGenerar.setText(_translate("frmReporte", "Generar"))
         self.btnGenerar.setToolTip(_translate("frmReporte", "Generar el reporte con los parámetros"))
+        self.btnGraficar.setToolTip(_translate("frmReporte", "Generar el reporte y mostrarlo en un gráfico de barras"))
         self.btnGraficar.setText(_translate("frmReporte", "Graficar"))
-        self.btnGraficar.setToolTip(_translate("frmReporte", "Mostrar el reporte en un gráfico de barras"))
+        self.btnExportar.setToolTip(_translate("frmReporte", "Guardar el reporte en un archivo .dat de texto (se abre con el Bloc de notas)"))
         self.btnExportar.setText(_translate("frmReporte", "Exportar"))
-        self.btnExportar.setToolTip(_translate("frmReporte", "Guardar el reporte en un archivo .dat"))
         self.btnLimpiar.setText(_translate("frmReporte", "Limpiar"))
         self.btnLimpiar.setToolTip(_translate("frmReporte", "Vaciar los parámetros y el reporte"))
         self.btnVolver.setText(_translate("frmReporte", "Volver"))

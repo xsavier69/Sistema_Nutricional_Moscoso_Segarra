@@ -1,6 +1,7 @@
 import sys
 import traceback
 from PyQt6 import QtCore,QtWidgets
+import matplotlib.pyplot as plt
 from excepciones.nutricion_error import NutricionError
 from modelo.enumeraciones import Rol
 from vista.vista import Vista
@@ -30,7 +31,13 @@ class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
         self.principal=navegador.principal
 
         self.btnIngresar.clicked.connect(self.iniciar_sesion)
+        self.txtUsuario.returnPressed.connect(self.txtClave.setFocus)
         self.txtClave.returnPressed.connect(self.iniciar_sesion)
+        self.btnCrearAdministrador.clicked.connect(lambda:self.abrir(VistaPersona))
+        #sin cuentas no hay con qué iniciar sesión: solo se ofrece crear la del administrador
+        hay_cuentas=bool(self.principal.get_controlador_persona().listar_personas())
+        for control in (self.grpCredenciales,self.btnIngresar):control.setVisible(hay_cuentas)
+        for control in (self.lblSinCuentas,self.btnCrearAdministrador):control.setVisible(not hay_cuentas)
         self.btnSalir.clicked.connect(self.close)
         self.actSalir.triggered.connect(self.close)
         self.actAyuda.triggered.connect(lambda:self.abrir(VistaAyuda))
@@ -44,6 +51,7 @@ class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
 
     def volver(self):self._navegador.pedir_credenciales()
     def cerrar_sesion(self):self._navegador.pedir_credenciales()
+    def cuenta_creada(self,usuario):self._navegador.pedir_credenciales(usuario)
 
     def iniciar_sesion(self):
         try:
@@ -101,6 +109,10 @@ class VistaMenu(QtWidgets.QMainWindow):
         self.principal.cerrar_sesion()
         self._navegador.pedir_credenciales()
 
+    def closeEvent(self,evento):
+        plt.close("all")   #un gráfico abierto no debe dejar el programa corriendo sin guardar
+        super().closeEvent(evento)
+
 
 class VistaUsuario(VistaMenu,Ui_MainWindowUsuario):pass
 
@@ -150,11 +162,11 @@ class VistaPrincipal:
             anterior.close()
             anterior.deleteLater()
 
-    def pedir_credenciales(self):
+    def pedir_credenciales(self,usuario=""):
         ventana=VistaInicioSesion(self)
-        #sin cuentas registradas, lo primero es crear la del administrador
-        if not self.principal.get_controlador_persona().listar_personas():ventana.abrir(VistaPersona)
+        ventana.txtUsuario.setText(usuario)
         self._cambiar_ventana(ventana)
+        if usuario:ventana.txtClave.setFocus()
 
     def abrir_menu(self):
         es_administrador=self.principal.get_persona_activa().get_rol()==Rol.ADMINISTRADOR

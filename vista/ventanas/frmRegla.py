@@ -130,9 +130,6 @@ class Ui_frmRegla(object):
         self.horizontalLayoutBotones.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayoutBotones.setSpacing(10)
         self.horizontalLayoutBotones.setObjectName("horizontalLayoutBotones")
-        self.btnNuevo = QtWidgets.QPushButton(parent=self.wgtBotones)
-        self.btnNuevo.setObjectName("btnNuevo")
-        self.horizontalLayoutBotones.addWidget(self.btnNuevo)
         self.btnGuardar = QtWidgets.QPushButton(parent=self.wgtBotones)
         self.btnGuardar.setObjectName("btnGuardar")
         self.horizontalLayoutBotones.addWidget(self.btnGuardar)
@@ -153,7 +150,7 @@ class Ui_frmRegla(object):
     def retranslateUi(self, frmRegla):
         _translate = QtCore.QCoreApplication.translate
         frmRegla.setWindowTitle(_translate("frmRegla", "Reglas de alerta"))
-        frmRegla.setStyleSheet(_translate("frmRegla", "* { color: #000000; }"))
+        frmRegla.setStyleSheet(_translate("frmRegla", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmRegla", "Reglas de alerta"))
         self.grpDatosRegla.setTitle(_translate("frmRegla", "Datos de la regla"))
         self.lblNombre.setText(_translate("frmRegla", "Nombre:"))
@@ -173,7 +170,13 @@ class Ui_frmRegla(object):
         self.cmbNutriente.setItemText(5, _translate("frmRegla", "AZUCARES"))
         self.cmbNutriente.setItemText(6, _translate("frmRegla", "FIBRA"))
         self.cmbNutriente.setItemText(7, _translate("frmRegla", "SODIO"))
+        self.lblLimite.setToolTip(_translate("frmRegla", "LIMITE_MAXIMO y LIMITE_MINIMO: cantidad del nutriente en el día.\n"
+"BALANCE_CALORICO: diferencia aceptada, en kcal, entre lo consumido y las calorías diarias.\n"
+"COMIDAS_MINIMAS: número mínimo de comidas en el día."))
         self.lblLimite.setText(_translate("frmRegla", "Límite:"))
+        self.dspnLimite.setToolTip(_translate("frmRegla", "LIMITE_MAXIMO y LIMITE_MINIMO: cantidad del nutriente en el día.\n"
+"BALANCE_CALORICO: diferencia aceptada, en kcal, entre lo consumido y las calorías diarias.\n"
+"COMIDAS_MINIMAS: número mínimo de comidas en el día."))
         self.lblGravedad.setText(_translate("frmRegla", "Gravedad (1 a 5):"))
         item = self.tblReglas.horizontalHeaderItem(0)
         item.setText(_translate("frmRegla", "Nombre"))
@@ -185,8 +188,6 @@ class Ui_frmRegla(object):
         item.setText(_translate("frmRegla", "Límite"))
         item = self.tblReglas.horizontalHeaderItem(4)
         item.setText(_translate("frmRegla", "Gravedad"))
-        self.btnNuevo.setText(_translate("frmRegla", "Nuevo"))
-        self.btnNuevo.setToolTip(_translate("frmRegla", "Limpiar el formulario para un registro nuevo"))
         self.btnGuardar.setText(_translate("frmRegla", "Guardar"))
         self.btnGuardar.setToolTip(_translate("frmRegla", "Guardar el registro nuevo"))
         self.btnEliminar.setText(_translate("frmRegla", "Eliminar"))

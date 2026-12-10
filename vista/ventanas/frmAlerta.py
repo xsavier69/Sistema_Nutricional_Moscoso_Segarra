@@ -97,7 +97,7 @@ class Ui_frmAlerta(object):
     def retranslateUi(self, frmAlerta):
         _translate = QtCore.QCoreApplication.translate
         frmAlerta.setWindowTitle(_translate("frmAlerta", "Detección de alertas"))
-        frmAlerta.setStyleSheet(_translate("frmAlerta", "* { color: #000000; }"))
+        frmAlerta.setStyleSheet(_translate("frmAlerta", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmAlerta", "Detección de alertas"))
         self.grpParametros.setTitle(_translate("frmAlerta", "Parámetros"))
         self.lblPersona.setText(_translate("frmAlerta", "Persona:"))

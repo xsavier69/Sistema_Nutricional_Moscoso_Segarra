@@ -20,4 +20,11 @@ class Serializador:
         except (OSError,pickle.UnpicklingError,EOFError):
             raise PersistenciaError(ruta,"archivo dañado o ilegible")
 
+    def escribir_texto(self,texto,ruta):
+        try:
+            os.makedirs(os.path.dirname(ruta) or ".",exist_ok=True)
+            with open(ruta,"w",encoding="utf-8") as archivo:archivo.write(texto)
+        except OSError as e:
+            raise PersistenciaError(ruta,str(e))
+
     def existe_archivo(self,ruta):return os.path.isfile(ruta)

@@ -14,7 +14,7 @@
    <string>Acerca de</string>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>
@@ -95,7 +95,7 @@
        <item>
         <widget class="QLabel" name="lblVersion">
          <property name="text">
-          <string>Versión 1.0 (2026)</string>
+          <string>Versión Beta</string>
          </property>
          <property name="font">
           <font>
@@ -162,9 +162,9 @@ consumos, objetivos, alertas y reportes nutricionales.</string>
        </widget>
       </item>
       <item row="1" column="0">
-       <widget class="QLabel" name="lblCoautor">
+       <widget class="QLabel" name="lblAutor2">
         <property name="text">
-         <string>Coautor:</string>
+         <string>Autor:</string>
         </property>
         <property name="font">
          <font>
@@ -175,7 +175,7 @@ consumos, objetivos, alertas y reportes nutricionales.</string>
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QLabel" name="lblNombreCoautor">
+       <widget class="QLabel" name="lblNombreAutor2">
         <property name="text">
          <string>José Daniel Moscoso Lozano</string>
         </property>
@@ -188,19 +188,6 @@ consumos, objetivos, alertas y reportes nutricionales.</string>
        </widget>
       </item>
      </layout>
-    </widget>
-   </item>
-   <item>
-    <widget class="QLabel" name="lblTecnologia">
-     <property name="text">
-      <string>Hecho en Python 3 con PyQt6 y Qt Designer, siguiendo el patrón MVC.</string>
-     </property>
-     <property name="font">
-      <font>
-       <family>Segoe UI</family>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item alignment="Qt::AlignRight">

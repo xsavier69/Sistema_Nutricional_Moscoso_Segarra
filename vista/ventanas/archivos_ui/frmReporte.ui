@@ -14,7 +14,7 @@
    <string>Reportes</string>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>
@@ -398,21 +398,21 @@
       </item>
       <item>
        <widget class="QPushButton" name="btnGraficar">
+        <property name="toolTip">
+         <string>Generar el reporte y mostrarlo en un gráfico de barras</string>
+        </property>
         <property name="text">
          <string>Graficar</string>
-        </property>
-        <property name="toolTip">
-         <string>Mostrar el reporte en un gráfico de barras</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QPushButton" name="btnExportar">
+        <property name="toolTip">
+         <string>Guardar el reporte en un archivo .dat de texto (se abre con el Bloc de notas)</string>
+        </property>
         <property name="text">
          <string>Exportar</string>
-        </property>
-        <property name="toolTip">
-         <string>Guardar el reporte en un archivo .dat</string>
         </property>
        </widget>
       </item>

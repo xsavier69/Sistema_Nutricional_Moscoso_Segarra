@@ -14,7 +14,7 @@
    <string>Catálogo de alimentos</string>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>
@@ -592,16 +592,6 @@
       <property name="bottomMargin">
        <number>0</number>
       </property>
-      <item>
-       <widget class="QPushButton" name="btnNuevo">
-        <property name="text">
-         <string>Nuevo</string>
-        </property>
-        <property name="toolTip">
-         <string>Limpiar el formulario para un registro nuevo</string>
-        </property>
-       </widget>
-      </item>
       <item>
        <widget class="QPushButton" name="btnGuardar">
         <property name="text">

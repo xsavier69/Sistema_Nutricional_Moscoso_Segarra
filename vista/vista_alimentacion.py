@@ -1,4 +1,5 @@
 from datetime import date,timedelta
+from excepciones.nutricion_error import NutricionError
 from excepciones.dato_invalido_error import DatoInvalidoError
 from modelo.enumeraciones import TipoNutriente
 from modelo.informacion_nutricional import InformacionNutricional
@@ -51,7 +52,6 @@ class VistaAlimento(VistaBusqueda,Ui_frmAlimento):
                      self.dspnAzucares,self.dspnFibra,self.dspnSodio)
         self._conectar(self.btnBuscar,self.filtrar)
         self._conectar(self.btnLimpiarBusqueda,self.limpiar_busqueda)
-        self._conectar(self.btnNuevo,self.limpiar)
         self._conectar(self.btnLimpiar,self.limpiar)
         self._conectar(self.btnGuardar,self.pedir_datos_alimento)
         self._conectar(self.btnModificar,self.modificar)
@@ -110,11 +110,12 @@ class VistaAlimento(VistaBusqueda,Ui_frmAlimento):
 
 
 class VistaReceta(Vista,Ui_frmReceta):
+    GRAMOS_INICIALES=100
+
     def __init__(self,ventana):
         super().__init__(ventana)
         self._id=0
         self._ingredientes={}   #id_alimento -> gramos
-        self._conectar(self.btnNuevo,self.limpiar)
         self._conectar(self.btnLimpiar,self.limpiar)
         self._conectar(self.btnAgregar,self.agregar_ingrediente)
         self._conectar(self.btnQuitar,self.quitar_ingrediente)
@@ -123,9 +124,13 @@ class VistaReceta(Vista,Ui_frmReceta):
         self._conectar(self.btnEliminar,self.eliminar)
         self.cmbReceta.currentIndexChanged.connect(lambda:self._ejecutar(self.cargar_receta))
 
-    def mostrar(self):self.limpiar()
+    def mostrar(self):
+        self.limpiar()
+        if not self._principal.get_controlador_alimento().listar_alimentos():
+            self.mostrar_mensaje("Todavía no hay alimentos. Primero regístrelos en Alimentos.")
 
     def limpiar(self):
+        self.dspnGramos.setValue(self.GRAMOS_INICIALES)
         alimentos=self._principal.get_controlador_alimento().listar_alimentos()
         recetas=filter(lambda a:isinstance(a,Receta),alimentos)
         self._llenar_combo(self.cmbIngrediente,map(lambda a:(a.get_nombre(),a.get_id()),alimentos))
@@ -199,10 +204,13 @@ class VistaReceta(Vista,Ui_frmReceta):
 
 
 class VistaConsumo(Vista,Ui_frmConsumo):
+    GRAMOS_INICIALES=100
+
     def __init__(self,ventana):
         super().__init__(ventana)
         self._id=0
-        self._conectar(self.btnNuevo,self.limpiar)
+        self._consumo=None
+        self.dtFecha.setMaximumDate(date.today())
         self._conectar(self.btnLimpiar,self.limpiar)
         self._conectar(self.btnBuscar,self._actualizar)
         self._conectar(self.btnGuardar,self.pedir_datos_consumo)
@@ -219,6 +227,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
         self.dtDesde.setDate(date.today()-timedelta(30))
         self.limpiar()
         self._actualizar()
+        if not alimentos:self.mostrar_mensaje("Todavía no hay alimentos registrados; el administrador debe registrarlos.")
 
     def limpiar(self):
         self._id=0
@@ -227,7 +236,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
         self.dtFecha.setDate(date.today())
         self.cmbAlimento.setCurrentIndex(0)
         self.cmbTipoComida.setCurrentIndex(0)
-        self.dspnGramos.setValue(self.dspnGramos.minimum())
+        self.dspnGramos.setValue(self.GRAMOS_INICIALES)
 
     def cargar_seleccion(self):
         elegido=self._celda_elegida(self.tblConsumos)
@@ -236,10 +245,17 @@ class VistaConsumo(Vista,Ui_frmConsumo):
         for consumo in historial:
             if consumo.get_id()==int(elegido):
                 self._id=consumo.get_id()
+                self._consumo=consumo
                 self.lblIdValor.setText(elegido)
+                #sin avisar del cambio de fecha: si no, la tabla se recarga y se pierde la fila elegida
+                self.dtFecha.blockSignals(True)
+                self.dtFecha.setDate(consumo.get_fecha())
+                self.dtFecha.blockSignals(False)
                 self.cmbAlimento.setCurrentIndex(self.cmbAlimento.findData(consumo.get_id_alimento()))
                 self.cmbTipoComida.setCurrentText(consumo.get_tipo_comida().name)
                 self.dspnGramos.setValue(consumo.get_cantidad_gramos())
+                cc=self._principal.get_controlador_consumo()
+                self.mostrar_resumen_diario(cc.calcular_totales_del_dia(self.cmbPersona.currentData(),consumo.get_fecha()))
 
     def pedir_datos_consumo(self):
         c=Consumo()
@@ -253,6 +269,11 @@ class VistaConsumo(Vista,Ui_frmConsumo):
     def modificar(self):
         #de un consumo ya registrado solo se corrige la cantidad
         self._exigir_seleccion(self._id)
+        c=self._consumo
+        if (self.cmbAlimento.currentData()!=c.get_id_alimento() or self.cmbTipoComida.currentText()!=c.get_tipo_comida().name
+                or self.dtFecha.date().toPyDate()!=c.get_fecha()):
+            raise NutricionError("De un consumo registrado solo se modifica la cantidad. Para cambiar el alimento, "
+                                 "la comida o la fecha, elimínelo y regístrelo de nuevo.")
         self._principal.get_controlador_consumo().modificar_consumo(self.cmbPersona.currentData(),self._id,self.dspnGramos.value())
         self._terminar("Cantidad modificada.")
 
@@ -268,6 +289,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
 
     def _actualizar(self):
         self._id=0   #al recargar la tabla ya no hay fila elegida
+        self._consumo=None
         id=self.cmbPersona.currentData()
         if not id:return self.mostrar_historial([])
         cc=self._principal.get_controlador_consumo()

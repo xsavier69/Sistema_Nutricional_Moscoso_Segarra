@@ -251,9 +251,6 @@ class Ui_frmAlimento(object):
         self.horizontalLayoutBotones.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayoutBotones.setSpacing(10)
         self.horizontalLayoutBotones.setObjectName("horizontalLayoutBotones")
-        self.btnNuevo = QtWidgets.QPushButton(parent=self.wgtBotones)
-        self.btnNuevo.setObjectName("btnNuevo")
-        self.horizontalLayoutBotones.addWidget(self.btnNuevo)
         self.btnGuardar = QtWidgets.QPushButton(parent=self.wgtBotones)
         self.btnGuardar.setObjectName("btnGuardar")
         self.horizontalLayoutBotones.addWidget(self.btnGuardar)
@@ -277,7 +274,7 @@ class Ui_frmAlimento(object):
     def retranslateUi(self, frmAlimento):
         _translate = QtCore.QCoreApplication.translate
         frmAlimento.setWindowTitle(_translate("frmAlimento", "Catálogo de alimentos"))
-        frmAlimento.setStyleSheet(_translate("frmAlimento", "* { color: #000000; }"))
+        frmAlimento.setStyleSheet(_translate("frmAlimento", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmAlimento", "Catálogo de alimentos"))
         self.grpBusqueda.setTitle(_translate("frmAlimento", "Búsqueda"))
         self.lblBuscar.setText(_translate("frmAlimento", "Nombre:"))
@@ -340,8 +337,6 @@ class Ui_frmAlimento(object):
         item.setText(_translate("frmAlimento", "Carbohidratos"))
         item = self.tblAlimentos.horizontalHeaderItem(6)
         item.setText(_translate("frmAlimento", "Grasas"))
-        self.btnNuevo.setText(_translate("frmAlimento", "Nuevo"))
-        self.btnNuevo.setToolTip(_translate("frmAlimento", "Limpiar el formulario para un registro nuevo"))
         self.btnGuardar.setText(_translate("frmAlimento", "Guardar"))
         self.btnGuardar.setToolTip(_translate("frmAlimento", "Guardar el registro nuevo"))
         self.btnModificar.setText(_translate("frmAlimento", "Modificar"))

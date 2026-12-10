@@ -14,7 +14,7 @@
    <string>Reglas de alerta</string>
   </property>
   <property name="styleSheet">
-   <string>* { color: #000000; }</string>
+   <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
   </property>
   <property name="font">
    <font>
@@ -185,6 +185,11 @@
       </item>
       <item row="3" column="0">
        <widget class="QLabel" name="lblLimite">
+        <property name="toolTip">
+         <string>LIMITE_MAXIMO y LIMITE_MINIMO: cantidad del nutriente en el día.
+BALANCE_CALORICO: diferencia aceptada, en kcal, entre lo consumido y las calorías diarias.
+COMIDAS_MINIMAS: número mínimo de comidas en el día.</string>
+        </property>
         <property name="text">
          <string>Límite:</string>
         </property>
@@ -198,6 +203,11 @@
       </item>
       <item row="3" column="1">
        <widget class="QDoubleSpinBox" name="dspnLimite">
+        <property name="toolTip">
+         <string>LIMITE_MAXIMO y LIMITE_MINIMO: cantidad del nutriente en el día.
+BALANCE_CALORICO: diferencia aceptada, en kcal, entre lo consumido y las calorías diarias.
+COMIDAS_MINIMAS: número mínimo de comidas en el día.</string>
+        </property>
         <property name="decimals">
          <number>1</number>
         </property>
@@ -303,16 +313,6 @@
       <property name="bottomMargin">
        <number>0</number>
       </property>
-      <item>
-       <widget class="QPushButton" name="btnNuevo">
-        <property name="text">
-         <string>Nuevo</string>
-        </property>
-        <property name="toolTip">
-         <string>Limpiar el formulario para un registro nuevo</string>
-        </property>
-       </widget>
-      </item>
       <item>
        <widget class="QPushButton" name="btnGuardar">
         <property name="text">
