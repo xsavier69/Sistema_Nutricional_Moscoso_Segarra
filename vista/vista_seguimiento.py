@@ -178,6 +178,8 @@ class VistaReporte(Vista,Ui_frmReporte):
             "Promedio diario":("cmbPersona","dtDesde","dtHasta"),
             "Cumplimiento de objetivos":("dtDesde","dtHasta")}
     PARAMETROS=("cmbPersona","dtDesde","dtHasta","cmbTipoComida","cmbNutriente","dspnUmbral")
+    #el promedio mezcla kcal, g y mg, y el cumplimiento solo vale 0 o 100: en barras no dicen nada
+    GRAFICABLES=("Historial de consumos","Días sobre un umbral","Consumo por categoría")
 
     def __init__(self,ventana):
         super().__init__(ventana)
@@ -197,6 +199,7 @@ class VistaReporte(Vista,Ui_frmReporte):
 
     def _activar_campos(self):
         usados=self.CAMPOS.get(self.cmbTipoReporte.currentText(),())
+        self.btnGraficar.setVisible(self.cmbTipoReporte.currentText() in self.GRAFICABLES)
         for nombre in self.PARAMETROS:
             control=getattr(self,nombre)
             control.setEnabled(nombre in usados)
@@ -252,9 +255,7 @@ class VistaReporte(Vista,Ui_frmReporte):
         medida=self._reporte.get_encabezados()[-1]
         totales={}
         for fila in self._reporte.get_filas():
-            nombre=fila[0]
-            if medida=="Cumplimiento %":nombre+=" "+fila[1].split()[0]   #una barra por cada objetivo
-            totales[nombre]=totales.get(nombre,0)+float(fila[-1])   #el historial suma las calorías de cada día
+            totales[fila[0]]=totales.get(fila[0],0)+float(fila[-1])   #el historial suma las calorías de cada día
 
         plt.figure()
         plt.bar(list(totales),list(totales.values()))
