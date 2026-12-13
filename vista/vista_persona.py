@@ -107,6 +107,7 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
         self._exigir_seleccion(self._id)
         if not self._confirmar("¿Eliminar la persona seleccionada?"):return
         self._principal.get_controlador_persona().eliminar_persona(self._id)
+        self._principal.get_controlador_seguimiento().eliminar_reglas_de(self._id)
         self.mostrar_mensaje("Persona eliminada.")
         self._actualizar()
 

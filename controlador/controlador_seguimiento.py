@@ -10,15 +10,24 @@ class ControladorSeguimiento:
 
     def agregar_objetivo(self,id,objetivo):
         persona=self._controlador_persona.buscar_persona(id)
-        objetivo.validar()
+        objetivo.validar_para(persona)
         objetivo.set_id(siguiente_id(persona.get_objetivos()))
+        #reglas propias para alcanzarlo, calculadas con los datos de la persona; se guarda todo solo si todas son válidas
+        reglas=objetivo.generar_reglas(persona)
+        for regla in reglas:regla.validar()
         persona.agregar_objetivo(objetivo)
+        self._reglas.extend(reglas)
 
     def eliminar_objetivo(self,id,id_objetivo):
         persona=self._controlador_persona.buscar_persona(id)
         if not any(map(lambda o:o.get_id()==id_objetivo,persona.get_objetivos())):
             raise EntidadNoEncontradaError("objetivo",id_objetivo)
         persona.eliminar_objetivo(id_objetivo)
+        self.eliminar_reglas_de(id,id_objetivo)
+
+    def eliminar_reglas_de(self,id_persona,id_objetivo=None):
+        """Quita las reglas generadas para la persona (todas, o solo las de un objetivo)."""
+        self._reglas[:]=filter(lambda r:not (r.get_id_persona()==id_persona and id_objetivo in (None,r.get_id_objetivo())),self._reglas)
 
     def evaluar_objetivos(self,id,desde,hasta):
         persona=self._controlador_persona.buscar_persona(id)
@@ -30,7 +39,8 @@ class ControladorSeguimiento:
     def detectar_alertas(self,id,fecha):
         persona=self._controlador_persona.buscar_persona(id)
         buscar=self._controlador_alimento.buscar_alimento
-        alertas=list(filter(None,map(lambda r:r.evaluar(persona,fecha,buscar),self._reglas)))
+        reglas=filter(lambda r:r.aplica_a(persona,fecha),self._reglas)
+        alertas=list(filter(None,map(lambda r:r.evaluar(persona,fecha,buscar),reglas)))
         for alerta in alertas:persona.agregar_alerta(alerta)
         return alertas
 

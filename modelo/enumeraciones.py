@@ -46,6 +46,11 @@ class TipoNutriente(Enum):
     FIBRA="fibra"
     SODIO="sodio_mg"
 
+class TipoObjetivoPeso(Enum):
+    PERDER_PESO=auto()
+    MANTENER_PESO=auto()
+    GANAR_MASA_MUSCULAR=auto()
+
 class TipoRegla(Enum):
     LIMITE_MAXIMO=auto()
     LIMITE_MINIMO=auto()

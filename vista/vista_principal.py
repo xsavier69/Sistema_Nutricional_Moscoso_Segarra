@@ -1,7 +1,6 @@
 import sys
 import traceback
 from PyQt6 import QtCore,QtWidgets
-import matplotlib.pyplot as plt
 from excepciones.nutricion_error import NutricionError
 from modelo.enumeraciones import Rol
 from vista.vista import Vista
@@ -108,11 +107,6 @@ class VistaMenu(QtWidgets.QMainWindow):
     def cerrar_sesion(self):
         self.principal.cerrar_sesion()
         self._navegador.pedir_credenciales()
-
-    def closeEvent(self,evento):
-        plt.close("all")   #un gráfico abierto no debe dejar el programa corriendo sin guardar
-        super().closeEvent(evento)
-
 
 class VistaUsuario(VistaMenu,Ui_MainWindowUsuario):pass
 

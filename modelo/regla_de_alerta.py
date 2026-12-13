@@ -7,18 +7,29 @@ class ReglaDeAlerta:
     GRAVEDAD_MINIMA=1
     GRAVEDAD_MAXIMA=5
 
-    def __init__(self,nombre="",tipo=TipoRegla.LIMITE_MAXIMO,nutriente=None,limite=0,gravedad=1):
+    #id_persona e id_objetivo solo los tienen las reglas creadas a partir de un objetivo
+    def __init__(self,nombre="",tipo=TipoRegla.LIMITE_MAXIMO,nutriente=None,limite=0,gravedad=1,id_persona=None,id_objetivo=None):
         self._nombre=nombre
         self._tipo=tipo
         self._nutriente=nutriente
         self._limite=limite
         self._gravedad=gravedad
+        self._id_persona=id_persona
+        self._id_objetivo=id_objetivo
 
     def get_nombre(self):return self._nombre
     def get_tipo(self):return self._tipo
     def get_nutriente(self):return self._nutriente
     def get_limite(self):return self._limite
     def get_gravedad(self):return self._gravedad
+    def get_id_persona(self):return self._id_persona
+    def get_id_objetivo(self):return self._id_objetivo
+
+    def aplica_a(self,persona,fecha):
+        """Las reglas generales valen para todos; las de un objetivo, solo para su persona mientras el objetivo esté vigente."""
+        if self._id_persona is None:return True
+        if self._id_persona!=persona.get_id():return False
+        return any(map(lambda o:o.get_id()==self._id_objetivo and o.esta_vigente(fecha),persona.get_objetivos()))
 
     def validar_nombre(self,valor):return a_texto(valor,"nombre")
     def validar_tipo(self,valor):return a_opcion(valor,TipoRegla,"tipo de regla")

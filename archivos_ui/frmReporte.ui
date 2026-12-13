@@ -109,6 +109,16 @@
           <string>Cumplimiento de objetivos</string>
          </property>
         </item>
+        <item>
+         <property name="text">
+          <string>Evolución de peso e IMC</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Balance de macronutrientes</string>
+         </property>
+        </item>
        </widget>
       </item>
       <item row="1" column="0">
@@ -368,6 +378,22 @@
      </column>
     </widget>
    </item>
+   <item>
+    <widget class="QLabel" name="lblRecomendacion">
+     <property name="text">
+      <string>Recomendación: genere un reporte.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+     <property name="font">
+      <font>
+       <family>Segoe UI</family>
+       <pointsize>10</pointsize>
+      </font>
+     </property>
+    </widget>
+   </item>
    <item alignment="Qt::AlignRight">
     <widget class="QWidget" name="wgtBotones">
      <layout class="QHBoxLayout" name="horizontalLayoutBotones">
@@ -399,7 +425,7 @@
       <item>
        <widget class="QPushButton" name="btnGraficar">
         <property name="toolTip">
-         <string>Generar el reporte y mostrarlo en un gráfico de barras</string>
+         <string>Generar el reporte y mostrar su gráfico con la recomendación</string>
         </property>
         <property name="text">
          <string>Graficar</string>

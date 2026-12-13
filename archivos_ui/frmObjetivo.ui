@@ -363,6 +363,41 @@
            <number>10</number>
           </property>
           <item row="0" column="0">
+           <widget class="QLabel" name="lblTipoObjetivoPeso">
+            <property name="text">
+             <string>Meta:</string>
+            </property>
+            <property name="font">
+             <font>
+              <family>Segoe UI</family>
+              <pointsize>10</pointsize>
+             </font>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="cmbTipoObjetivoPeso">
+            <property name="toolTip">
+             <string>Perder peso, mantenerse o ganar masa muscular: con la meta se crean reglas de alerta para la persona</string>
+            </property>
+            <item>
+             <property name="text">
+              <string>PERDER_PESO</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>MANTENER_PESO</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>GANAR_MASA_MUSCULAR</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="1" column="0">
            <widget class="QLabel" name="lblPesoMeta">
             <property name="text">
              <string>Peso meta:</string>
@@ -375,7 +410,7 @@
             </property>
            </widget>
           </item>
-          <item row="0" column="1">
+          <item row="1" column="1">
            <widget class="QDoubleSpinBox" name="dspnPesoMeta">
             <property name="decimals">
              <number>1</number>
@@ -391,7 +426,7 @@
             </property>
            </widget>
           </item>
-          <item row="1" column="0">
+          <item row="2" column="0">
            <widget class="QLabel" name="lblTolerancia">
             <property name="text">
              <string>Tolerancia:</string>
@@ -404,7 +439,7 @@
             </property>
            </widget>
           </item>
-          <item row="1" column="1">
+          <item row="2" column="1">
            <widget class="QDoubleSpinBox" name="dspnTolerancia">
             <property name="decimals">
              <number>1</number>

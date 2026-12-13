@@ -7,6 +7,8 @@ from modelo.informacion_nutricional import InformacionNutricional
 
 class Persona:
     LARGO_MINIMO_CLAVE=4
+    #límite superior de cada rango clínico del IMC
+    RANGOS_IMC=((18.5,"BAJO PESO"),(25,"NORMAL"),(30,"SOBREPESO"),(float("inf"),"OBESIDAD"))
 
     def __init__(self,id=0,nombre="",fecha_nacimiento=None,sexo="M",altura_cm=0,peso_actual_kg=0,nivel_actividad=NivelActividad.SEDENTARIO,nombre_usuario="",clave="",rol=Rol.USUARIO):
         self._id=id
@@ -81,7 +83,10 @@ class Persona:
         if (hoy.month,hoy.day)<(self._fecha_nacimiento.month,self._fecha_nacimiento.day):edad-=1
         return edad
 
-    def calcular_imc(self):return self._peso_actual_kg/(self._altura_cm/100)**2
+    def calcular_imc(self,peso_kg=None):return (peso_kg or self._peso_actual_kg)/(self._altura_cm/100)**2
+    def clasificar_imc(self,imc):
+        for limite,rango in self.RANGOS_IMC:
+            if imc<limite:return rango
 
     def calcular_metabolismo_basal(self):  #Mifflin-St Jeor
         base=10*self._peso_actual_kg+6.25*self._altura_cm-5*self.calcular_edad()
