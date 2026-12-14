@@ -1,6 +1,16 @@
 SISTEMA DE SEGUIMIENTO NUTRICIONAL - COMO USARLO
 =================================================
 
+INSTALAR EN OTRA COMPUTADORA (solo la primera vez)
+  1. Instale Python 3.10 o superior (python.org). En el instalador marque
+     "Add python.exe to PATH".
+  2. Descargue el proyecto de GitHub y abra una terminal en su carpeta.
+  3. Cree el entorno e instale lo necesario:
+      python -m venv .venv
+      .venv\Scripts\python.exe -m pip install PyQt6 matplotlib
+  Los datos (carpeta datos) no vienen en GitHub: se empieza sin cuentas.
+
+
 ABRIR EL PROGRAMA
   En una terminal, dentro de la carpeta Sistema_Nutricional_Moscoso_Segarra:
       .venv\Scripts\python.exe main.py
