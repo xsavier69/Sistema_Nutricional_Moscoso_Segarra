@@ -8,7 +8,7 @@ INSTALAR EN OTRA COMPUTADORA (solo la primera vez)
   3. Cree el entorno e instale lo necesario:
       python -m venv .venv
       .venv\Scripts\python.exe -m pip install PyQt6 matplotlib
-  Los datos (carpeta datos) no vienen en GitHub: se empieza sin cuentas.
+  La carpeta datos ya viene con datos de prueba y la cuenta admin.
 
 
 ABRIR EL PROGRAMA
@@ -24,7 +24,7 @@ PRIMERA VEZ
 
 CUENTA DE ADMINISTRADOR
   Para entrar como administrador use el usuario: admin   clave: 1234
-  (en una instalacion nueva, creela primero con "Crear administrador").
+  (si borra la carpeta datos, creela primero con "Crear administrador").
 
 
 ================  ADMINISTRADOR  ================
