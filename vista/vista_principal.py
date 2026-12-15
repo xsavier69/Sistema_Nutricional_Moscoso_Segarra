@@ -46,6 +46,7 @@ class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
         nueva=pantalla(self)
         self.resize(nueva.width(),nueva.height()+self.menuBar().sizeHint().height())   #tamaño de la pantalla que entra
         self.setCentralWidget(nueva)
+        self.setWindowTitle(nueva.windowTitle())
         nueva.mostrar()
 
     def volver(self):self._navegador.pedir_credenciales()
@@ -56,7 +57,7 @@ class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
         try:
             self.principal.iniciar_sesion(self.txtUsuario.text().strip(),self.txtClave.text())
             self._navegador.abrir_menu()
-        except NutricionError as e:QtWidgets.QMessageBox.warning(self,"Error",e.obtener_mensaje())
+        except NutricionError as e:QtWidgets.QMessageBox.warning(self,"::NUTRIPLAN:: Error",e.obtener_mensaje())
 
 
 class VistaMenu(QtWidgets.QMainWindow):
@@ -67,9 +68,7 @@ class VistaMenu(QtWidgets.QMainWindow):
         self._navegador=navegador
         self.principal=navegador.principal
         self.rol=self.principal.get_persona_activa().get_rol()
-        self._pila=QtWidgets.QStackedWidget()
-        self._pila.addWidget(self.takeCentralWidget())
-        self.setCentralWidget(self._pila)
+        self._pantalla=None
         self.mostrar_sesion()
 
         self._conectar(self.actMiPerfil,VistaPerfil)
@@ -92,17 +91,20 @@ class VistaMenu(QtWidgets.QMainWindow):
 
     def procesar_opcion(self,pantalla):
         self.volver()
-        nueva=pantalla(self)
-        self._pila.addWidget(nueva)
-        self._pila.setCurrentWidget(nueva)
-        try:nueva.mostrar()
-        except NutricionError as e:nueva.mostrar_error(e)
+        self._pantalla=pantalla(self)
+        self._pantalla.setParent(self,QtCore.Qt.WindowType.Window)
+        self._pantalla.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
+        self.hide()
+        self._pantalla.show()
+        try:self._pantalla.mostrar()
+        except NutricionError as e:self._pantalla.mostrar_error(e)
 
     def volver(self):
-        if self._pila.count()>1:
-            anterior=self._pila.widget(1)
-            self._pila.removeWidget(anterior)
-            anterior.deleteLater()
+        if self._pantalla:
+            pantalla,self._pantalla=self._pantalla,None
+            pantalla.close()
+            pantalla.deleteLater()
+            self.show()
 
     def cerrar_sesion(self):
         self.principal.cerrar_sesion()
@@ -121,7 +123,7 @@ class VistaAdministrador(VistaMenu,Ui_MainWindowAdmin):
         self.actRestaurarRespaldo.triggered.connect(self.restaurar_respaldo)
 
     def restaurar_respaldo(self):
-        respuesta=QtWidgets.QMessageBox.question(self,"Confirmar","Se perderán los cambios no guardados. ¿Restaurar?")
+        respuesta=QtWidgets.QMessageBox.question(self,"::NUTRIPLAN:: Confirmar","Se perderán los cambios no guardados. ¿Restaurar?")
         if respuesta==QtWidgets.QMessageBox.StandardButton.Yes:self._navegador.restaurar_respaldo()
 
 
@@ -140,13 +142,13 @@ class VistaPrincipal:
         error=self.principal.get_error_carga()
         if error:
             pregunta=f"{error.obtener_mensaje()}\n¿Restaurar el respaldo?"
-            if QtWidgets.QMessageBox.question(self._ventana,"Datos dañados",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes:
+            if QtWidgets.QMessageBox.question(self._ventana,"::NUTRIPLAN:: Datos dañados",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes:
                 self.restaurar_respaldo()
         self._aplicacion.exec()
 
     def _informar_fallo(self,tipo,error,traza):
         traceback.print_exception(tipo,error,traza)
-        QtWidgets.QMessageBox.critical(self._ventana,"Error inesperado",str(error))
+        QtWidgets.QMessageBox.critical(self._ventana,"::NUTRIPLAN:: Error inesperado",str(error))
 
     def _cambiar_ventana(self,nueva):
         anterior=self._ventana
@@ -169,6 +171,6 @@ class VistaPrincipal:
     def restaurar_respaldo(self):
         try:
             self.principal.restaurar_respaldo()
-            QtWidgets.QMessageBox.information(self._ventana,"Respaldo","Respaldo restaurado. Vuelva a iniciar sesión.")
+            QtWidgets.QMessageBox.information(self._ventana,"::NUTRIPLAN:: Respaldo","Respaldo restaurado. Vuelva a iniciar sesión.")
             self.pedir_credenciales()
-        except NutricionError as e:QtWidgets.QMessageBox.warning(self._ventana,"Error",e.obtener_mensaje())
+        except NutricionError as e:QtWidgets.QMessageBox.warning(self._ventana,"::NUTRIPLAN:: Error",e.obtener_mensaje())

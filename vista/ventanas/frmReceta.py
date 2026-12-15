@@ -176,7 +176,7 @@ class Ui_frmReceta(object):
 
     def retranslateUi(self, frmReceta):
         _translate = QtCore.QCoreApplication.translate
-        frmReceta.setWindowTitle(_translate("frmReceta", "Registro de recetas"))
+        frmReceta.setWindowTitle(_translate("frmReceta", "::NUTRIPLAN:: Registro de recetas"))
         frmReceta.setStyleSheet(_translate("frmReceta", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmReceta", "Registro de recetas"))
         self.grpDatosReceta.setTitle(_translate("frmReceta", "Datos de la receta"))

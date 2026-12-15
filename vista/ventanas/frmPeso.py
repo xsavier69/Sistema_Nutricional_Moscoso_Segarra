@@ -108,7 +108,7 @@ class Ui_frmPeso(object):
 
     def retranslateUi(self, frmPeso):
         _translate = QtCore.QCoreApplication.translate
-        frmPeso.setWindowTitle(_translate("frmPeso", "Registro y evolución del peso"))
+        frmPeso.setWindowTitle(_translate("frmPeso", "::NUTRIPLAN:: Registro y evolución del peso"))
         frmPeso.setStyleSheet(_translate("frmPeso", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmPeso", "Registro y evolución del peso"))
         self.grpRegistroPeso.setTitle(_translate("frmPeso", "Registro de peso"))

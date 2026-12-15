@@ -51,6 +51,7 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
         self.tblPersonas.itemSelectionChanged.connect(self.cargar_seleccion)
         if self._registro:
             self.lblTitulo.setText("Crear administrador")
+            self.setWindowTitle("::NUTRIPLAN:: Crear administrador")
             for control in (self.tblPersonas,self.btnModificar,self.btnEliminar):control.hide()
             self.formLayoutCuenta.setRowVisible(self.cmbRol,False)
 

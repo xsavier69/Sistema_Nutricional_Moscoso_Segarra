@@ -17,7 +17,7 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>::SISTEMA NUTRICIONAL:: Iniciar sesión</string>
+   <string>::NUTRIPLAN:: Iniciar sesión</string>
   </property>
   <property name="windowIcon">
    <iconset>

@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Acerca de</string>
+   <string>::NUTRIPLAN:: Acerca de</string>
   </property>
   <property name="styleSheet">
    <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>
@@ -81,7 +81,7 @@
        <item>
         <widget class="QLabel" name="lblNombreSistema">
          <property name="text">
-          <string>Sistema de Gestión y Seguimiento Nutricional</string>
+          <string>NUTRIPLAN</string>
          </property>
          <property name="font">
           <font>

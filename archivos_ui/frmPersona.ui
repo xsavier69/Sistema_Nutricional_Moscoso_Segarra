@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Gestión de personas</string>
+   <string>::NUTRIPLAN:: Gestión de personas</string>
   </property>
   <property name="styleSheet">
    <string>* { color: #000000; } *:disabled { color: #a0a0a0; }</string>

@@ -67,7 +67,7 @@ class Ui_MainWindowAdmin(object):
         self.tlbPrincipal = QtWidgets.QToolBar(parent=MainWindowAdmin)
         self.tlbPrincipal.setMovable(False)
         self.tlbPrincipal.setIconSize(QtCore.QSize(32, 32))
-        self.tlbPrincipal.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        self.tlbPrincipal.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonIconOnly)
         self.tlbPrincipal.setObjectName("tlbPrincipal")
         MainWindowAdmin.addToolBar(QtCore.Qt.ToolBarArea.TopToolBarArea, self.tlbPrincipal)
         self.statusbar = QtWidgets.QStatusBar(parent=MainWindowAdmin)
@@ -190,9 +190,9 @@ class Ui_MainWindowAdmin(object):
 
     def retranslateUi(self, MainWindowAdmin):
         _translate = QtCore.QCoreApplication.translate
-        MainWindowAdmin.setWindowTitle(_translate("MainWindowAdmin", "::SISTEMA NUTRICIONAL:: Menú principal - Administrador"))
+        MainWindowAdmin.setWindowTitle(_translate("MainWindowAdmin", "::NUTRIPLAN:: Menú principal - Administrador"))
         MainWindowAdmin.setStyleSheet(_translate("MainWindowAdmin", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
-        self.lblTitulo.setText(_translate("MainWindowAdmin", "SISTEMA DE SEGUIMIENTO NUTRICIONAL"))
+        self.lblTitulo.setText(_translate("MainWindowAdmin", "NUTRIPLAN"))
         self.lblSesionActiva.setText(_translate("MainWindowAdmin", "Sesión: - (Administrador)"))
         self.mnuArchivo.setTitle(_translate("MainWindowAdmin", "&Archivo"))
         self.mnuPersonas.setTitle(_translate("MainWindowAdmin", "&Personas"))

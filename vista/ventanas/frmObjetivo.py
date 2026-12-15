@@ -294,7 +294,7 @@ class Ui_frmObjetivo(object):
 
     def retranslateUi(self, frmObjetivo):
         _translate = QtCore.QCoreApplication.translate
-        frmObjetivo.setWindowTitle(_translate("frmObjetivo", "Objetivos y evaluación"))
+        frmObjetivo.setWindowTitle(_translate("frmObjetivo", "::NUTRIPLAN:: Objetivos y evaluación"))
         frmObjetivo.setStyleSheet(_translate("frmObjetivo", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmObjetivo", "Objetivos y evaluación"))
         self.grpDatosObjetivo.setTitle(_translate("frmObjetivo", "Datos del objetivo"))

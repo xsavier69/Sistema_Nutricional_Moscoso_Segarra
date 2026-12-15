@@ -119,7 +119,7 @@ class Ui_frmInicioSesion(object):
 
     def retranslateUi(self, frmInicioSesion):
         _translate = QtCore.QCoreApplication.translate
-        frmInicioSesion.setWindowTitle(_translate("frmInicioSesion", "::SISTEMA NUTRICIONAL:: Iniciar sesión"))
+        frmInicioSesion.setWindowTitle(_translate("frmInicioSesion", "::NUTRIPLAN:: Iniciar sesión"))
         frmInicioSesion.setStyleSheet(_translate("frmInicioSesion", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmInicioSesion", "Iniciar sesión"))
         self.grpCredenciales.setTitle(_translate("frmInicioSesion", "Credenciales"))

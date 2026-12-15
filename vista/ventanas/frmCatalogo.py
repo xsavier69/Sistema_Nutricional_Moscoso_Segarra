@@ -117,7 +117,7 @@ class Ui_frmCatalogo(object):
 
     def retranslateUi(self, frmCatalogo):
         _translate = QtCore.QCoreApplication.translate
-        frmCatalogo.setWindowTitle(_translate("frmCatalogo", "Catálogo de alimentos"))
+        frmCatalogo.setWindowTitle(_translate("frmCatalogo", "::NUTRIPLAN:: Catálogo de alimentos"))
         frmCatalogo.setStyleSheet(_translate("frmCatalogo", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmCatalogo", "Catálogo de alimentos"))
         self.grpBusqueda.setTitle(_translate("frmCatalogo", "Búsqueda"))

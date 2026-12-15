@@ -33,10 +33,10 @@ class Vista(QtWidgets.QWidget):
 
     def mostrar(self):raise NotImplementedError
 
-    def mostrar_mensaje(self,mensaje):QtWidgets.QMessageBox.information(self,"Sistema Nutricional",mensaje)
-    def mostrar_error(self,error):QtWidgets.QMessageBox.warning(self,"Error",error.obtener_mensaje())
+    def mostrar_mensaje(self,mensaje):QtWidgets.QMessageBox.information(self,"::NUTRIPLAN:: Aviso",mensaje)
+    def mostrar_error(self,error):QtWidgets.QMessageBox.warning(self,"::NUTRIPLAN:: Error",error.obtener_mensaje())
     def _confirmar(self,pregunta):
-        return QtWidgets.QMessageBox.question(self,"Confirmar",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes
+        return QtWidgets.QMessageBox.question(self,"::NUTRIPLAN:: Confirmar",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes
 
     def _conectar(self,boton,accion):boton.clicked.connect(lambda:self._ejecutar(accion))
     def _ejecutar(self,accion):
@@ -104,3 +104,7 @@ class Vista(QtWidgets.QWidget):
         """Texto de la primera columna de la fila seleccionada, o None."""
         if not tabla.selectedItems():return None
         return tabla.item(tabla.currentRow(),0).text()
+
+    def closeEvent(self,evento):
+        self._ventana.volver()
+        evento.accept()

@@ -229,7 +229,7 @@ class Ui_frmPersona(object):
 
     def retranslateUi(self, frmPersona):
         _translate = QtCore.QCoreApplication.translate
-        frmPersona.setWindowTitle(_translate("frmPersona", "Gestión de personas"))
+        frmPersona.setWindowTitle(_translate("frmPersona", "::NUTRIPLAN:: Gestión de personas"))
         frmPersona.setStyleSheet(_translate("frmPersona", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmPersona", "Gestión de personas"))
         self.lblId.setText(_translate("frmPersona", "Id:"))

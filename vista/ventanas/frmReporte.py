@@ -192,7 +192,7 @@ class Ui_frmReporte(object):
 
     def retranslateUi(self, frmReporte):
         _translate = QtCore.QCoreApplication.translate
-        frmReporte.setWindowTitle(_translate("frmReporte", "Reportes"))
+        frmReporte.setWindowTitle(_translate("frmReporte", "::NUTRIPLAN:: Reportes"))
         frmReporte.setStyleSheet(_translate("frmReporte", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmReporte", "Reportes"))
         self.grpParametros.setTitle(_translate("frmReporte", "Parámetros del reporte"))

@@ -54,7 +54,7 @@ class Ui_frmGrafico(object):
 
     def retranslateUi(self, frmGrafico):
         _translate = QtCore.QCoreApplication.translate
-        frmGrafico.setWindowTitle(_translate("frmGrafico", "Gráfico del reporte"))
+        frmGrafico.setWindowTitle(_translate("frmGrafico", "::NUTRIPLAN:: Gráfico del reporte"))
         frmGrafico.setStyleSheet(_translate("frmGrafico", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.grpRecomendacion.setTitle(_translate("frmGrafico", "Recomendación"))
         self.lblRecomendacion.setText(_translate("frmGrafico", "-"))

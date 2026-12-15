@@ -1,4 +1,4 @@
-SISTEMA DE SEGUIMIENTO NUTRICIONAL - COMO USARLO
+NUTRIPLAN - COMO USARLO
 =================================================
 
 INSTALAR EN OTRA COMPUTADORA (solo la primera vez)
@@ -21,6 +21,10 @@ PRIMERA VEZ
   1. Si no hay cuentas, aparece el boton "Crear administrador".
   2. Llene sus datos, usuario (sin espacios) y clave (minimo 4 caracteres).
   3. Inicie sesion con ese usuario y clave.
+
+CUENTA DE ADMINISTRADOR
+  Para entrar como administrador use el usuario: admin   clave: 1234
+  (en una instalacion nueva, creela primero con "Crear administrador").
 
 
 ================  ADMINISTRADOR  ================

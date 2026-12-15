@@ -285,7 +285,7 @@ class VistaReporte(Vista,Ui_frmReporte):
 
     def exportar(self):
         if not self._reporte:raise NutricionError("Primero genere un reporte.")
-        nombre,aceptado=QtWidgets.QInputDialog.getText(self,"Exportar","Nombre del archivo (sin extensión):")
+        nombre,aceptado=QtWidgets.QInputDialog.getText(self,"::NUTRIPLAN:: Exportar","Nombre del archivo (sin extensión):")
         if not aceptado:return
         nombre=nombre.strip()
         #solo letras, números, espacios y guiones: así el archivo queda dentro de la carpeta de reportes

@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Gráfico del reporte</string>
+   <string>::NUTRIPLAN:: Gráfico del reporte</string>
   </property>
   <property name="windowIcon">
    <iconset>

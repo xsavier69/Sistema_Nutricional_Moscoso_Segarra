@@ -253,7 +253,7 @@ class Ui_frmPerfil(object):
 
     def retranslateUi(self, frmPerfil):
         _translate = QtCore.QCoreApplication.translate
-        frmPerfil.setWindowTitle(_translate("frmPerfil", "Mi perfil"))
+        frmPerfil.setWindowTitle(_translate("frmPerfil", "::NUTRIPLAN:: Mi perfil"))
         frmPerfil.setStyleSheet(_translate("frmPerfil", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmPerfil", "Mi perfil"))
         self.lblId.setText(_translate("frmPerfil", "Id:"))

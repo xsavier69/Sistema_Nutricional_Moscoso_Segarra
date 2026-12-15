@@ -115,10 +115,10 @@ class Ui_frmAcercaDe(object):
 
     def retranslateUi(self, frmAcercaDe):
         _translate = QtCore.QCoreApplication.translate
-        frmAcercaDe.setWindowTitle(_translate("frmAcercaDe", "Acerca de"))
+        frmAcercaDe.setWindowTitle(_translate("frmAcercaDe", "::NUTRIPLAN:: Acerca de"))
         frmAcercaDe.setStyleSheet(_translate("frmAcercaDe", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmAcercaDe", "Acerca de"))
-        self.lblNombreSistema.setText(_translate("frmAcercaDe", "Sistema de Gestión y Seguimiento Nutricional"))
+        self.lblNombreSistema.setText(_translate("frmAcercaDe", "NUTRIPLAN"))
         self.lblVersion.setText(_translate("frmAcercaDe", "Versión Beta"))
         self.lblDescripcion.setText(_translate("frmAcercaDe", "Controla la alimentación diaria: perfil, peso, alimentos, recetas,\n"
 "consumos, objetivos, alertas y reportes nutricionales."))

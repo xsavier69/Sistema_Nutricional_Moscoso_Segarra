@@ -149,7 +149,7 @@ class Ui_frmRegla(object):
 
     def retranslateUi(self, frmRegla):
         _translate = QtCore.QCoreApplication.translate
-        frmRegla.setWindowTitle(_translate("frmRegla", "Reglas de alerta"))
+        frmRegla.setWindowTitle(_translate("frmRegla", "::NUTRIPLAN:: Reglas de alerta"))
         frmRegla.setStyleSheet(_translate("frmRegla", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmRegla", "Reglas de alerta"))
         self.grpDatosRegla.setTitle(_translate("frmRegla", "Datos de la regla"))

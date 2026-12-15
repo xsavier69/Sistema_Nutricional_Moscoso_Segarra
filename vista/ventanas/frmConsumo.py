@@ -216,7 +216,7 @@ class Ui_frmConsumo(object):
 
     def retranslateUi(self, frmConsumo):
         _translate = QtCore.QCoreApplication.translate
-        frmConsumo.setWindowTitle(_translate("frmConsumo", "Registro de consumos"))
+        frmConsumo.setWindowTitle(_translate("frmConsumo", "::NUTRIPLAN:: Registro de consumos"))
         frmConsumo.setStyleSheet(_translate("frmConsumo", "* { color: #000000; } *:disabled { color: #a0a0a0; }"))
         self.lblTitulo.setText(_translate("frmConsumo", "Registro de consumos"))
         self.grpDatosConsumo.setTitle(_translate("frmConsumo", "Datos del consumo"))
