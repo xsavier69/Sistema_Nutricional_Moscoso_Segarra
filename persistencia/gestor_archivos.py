@@ -18,7 +18,7 @@ class GestorArchivos:
 
     def _guardar(self,nombre,lista):self.serializador.serializar(list(lista),self._ruta(nombre))
     def _cargar(self,nombre):
-        #sin archivo todavía no es un error: el sistema arranca vacío
+        #si no hay archivo se empieza vacío
         ruta=self._ruta(nombre)
         return self.serializador.deserializar(ruta) if self.serializador.existe_archivo(ruta) else []
 
@@ -33,12 +33,12 @@ class GestorArchivos:
         self.serializador.serializar(self.serializador.deserializar(origen),destino)
 
     def crear_respaldo(self):
-        """Copia los .dat actuales a sus archivos de respaldo."""
+        """copia los .dat al respaldo"""
         for nombre in filter(lambda n:self.serializador.existe_archivo(self._ruta(n)),self._archivos()):
             self._copiar(self._ruta(nombre),self._ruta_respaldo(nombre))
 
     def restaurar_respaldo(self):
-        """Recupera los .dat desde sus respaldos."""
+        """trae los .dat del respaldo"""
         respaldos=list(filter(lambda n:self.serializador.existe_archivo(self._ruta_respaldo(n)),self._archivos()))
         if not respaldos:raise PersistenciaError(self.carpeta_datos,"no hay respaldo para restaurar")
         for nombre in respaldos:self._copiar(self._ruta_respaldo(nombre),self._ruta(nombre))

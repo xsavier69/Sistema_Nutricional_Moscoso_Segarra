@@ -104,7 +104,6 @@
      <string>&amp;Personas</string>
     </property>
     <addaction name="actMiPerfil"/>
-    <addaction name="actPeso"/>
    </widget>
    <widget class="QMenu" name="mnuAlimentacion">
     <property name="title">
@@ -117,6 +116,7 @@
     <property name="title">
      <string>&amp;Seguimiento</string>
     </property>
+    <addaction name="actPeso"/>
     <addaction name="actObjetivos"/>
     <addaction name="actAlertas"/>
    </widget>

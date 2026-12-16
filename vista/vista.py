@@ -5,10 +5,19 @@ from excepciones.dato_invalido_error import DatoInvalidoError
 from modelo.conversiones import texto_fecha
 from modelo.enumeraciones import Rol
 
-class Vista(QtWidgets.QWidget):
-    """Base de las pantallas. Se muestran dentro de una ventana (la que tiene el menú)."""
-    TITULO="::NUTRIPLAN::"   #encabeza el título de los avisos
-    ANCHO_MAXIMO_COLUMNA=320   #más ancho, el texto se parte en varias líneas
+class BotonesConEnter:
+    #Qt solo pulsa con espacio, con esto también con Enter
+    def eventFilter(self,control,evento):
+        teclas=(QtCore.Qt.Key.Key_Return,QtCore.Qt.Key.Key_Enter)
+        if evento.type()==QtCore.QEvent.Type.KeyPress and isinstance(control,QtWidgets.QPushButton) and evento.key() in teclas:
+            control.click()
+            return True
+        return super().eventFilter(control,evento)
+
+
+class Vista(BotonesConEnter,QtWidgets.QWidget):
+    """base de las pantallas"""
+    TITULO="::NUTRIPLAN::"   #va al inicio de los avisos
 
     def __init__(self,ventana):
         super().__init__()
@@ -19,14 +28,16 @@ class Vista(QtWidgets.QWidget):
         for caja in self.findChildren(QtWidgets.QDoubleSpinBox):caja.installEventFilter(self)
         for fecha in self.findChildren(QtWidgets.QDateEdit):fecha.setDate(date.today())
         for boton in self.findChildren(QtWidgets.QPushButton):
+            boton.installEventFilter(self)
             if boton.objectName() in ("btnVolver","btnAceptar"):boton.clicked.connect(lambda:ventana.volver())
-        #los encabezados se leen completos aunque la tabla esté vacía (la última columna se estira sola)
+        #para que se lean los encabezados
         for tabla in self.findChildren(QtWidgets.QTableWidget):
+            tabla.setTabKeyNavigation(False)   #que Tab salga de la tabla
             for columna in range(tabla.columnCount()-1):
                 tabla.setColumnWidth(columna,max(tabla.columnWidth(columna),tabla.horizontalHeader().sectionSizeHint(columna)))
 
     def eventFilter(self,caja,evento):
-        #en las cajas numéricas el punto y la coma valen como separador decimal
+        #punto o coma para los decimales
         if evento.type()==QtCore.QEvent.Type.KeyPress and evento.text() in (".",","):
             caja.lineEdit().insert(caja.locale().decimalPoint())
             return True
@@ -45,14 +56,14 @@ class Vista(QtWidgets.QWidget):
         except NutricionError as e:self.mostrar_error(e)
 
     def _enfocar(self,control):
-        """Pone el cursor en el campo; si está en otra pestaña, la muestra primero."""
+        """cursor al campo, cambiando de pestaña si hace falta"""
         for grupo in self.findChildren(QtWidgets.QTabWidget):
             for pagina in range(grupo.count()):
                 if grupo.widget(pagina).isAncestorOf(control):grupo.setCurrentIndex(pagina)
         control.setFocus()
 
     def _validar_campo(self,control,validar,valor):
-        """Si el dato es inválido, el cursor va solo a ese campo; los demás quedan como estaban."""
+        """si está mal el cursor va solo a ese campo"""
         try:return validar(valor)
         except NutricionError:
             self._enfocar(control)
@@ -75,7 +86,13 @@ class Vista(QtWidgets.QWidget):
     def _llenar_nombres(self,combo,objetos):
         self._llenar_combo(combo,map(lambda o:(o.nombre,o.id),objetos))
 
-    #después de un cambio: se avisa y la pantalla vuelve a cargar lo que muestra
+    def _poner_unidad(self,combo,caja):
+        #bebidas en ml, 1 ml cuenta como 1 g
+        id=combo.currentData()
+        unidad=self.principal.controlador_alimento.buscar_alimento(id).unidad() if id else "g"
+        caja.setSuffix(" "+unidad)
+
+    #avisa y vuelve a cargar la pantalla
     def refrescar(self):raise NotImplementedError
     def _terminar(self,mensaje):
         self.mostrar_mensaje(mensaje)
@@ -92,7 +109,7 @@ class Vista(QtWidgets.QWidget):
         personas=[activa]
         if activa.rol==Rol.ADMINISTRADOR:personas=self.principal.controlador_persona.listar_personas()
         else:
-            #el usuario solo trabaja sobre sí mismo: el campo Persona no se muestra
+            #el usuario solo se ve a sí mismo
             distribucion=combo.parentWidget().layout()
             if isinstance(distribucion,QtWidgets.QFormLayout):distribucion.setRowVisible(combo,False)
             else:
@@ -109,15 +126,19 @@ class Vista(QtWidgets.QWidget):
             for columna,valor in enumerate(fila[:tabla.columnCount()]):
                 if isinstance(valor,date):valor=texto_fecha(valor)
                 tabla.setItem(numero,columna,QtWidgets.QTableWidgetItem(str(valor)))
-        if not tabla.rowCount():return   #vacía conserva el ancho del diseño
-        #la última columna no se toca: se estira hasta el borde y su texto largo se parte en líneas
-        for columna in range(tabla.columnCount()-1):
-            tabla.resizeColumnToContents(columna)
-            if tabla.columnWidth(columna)>self.ANCHO_MAXIMO_COLUMNA:tabla.setColumnWidth(columna,self.ANCHO_MAXIMO_COLUMNA)
+        encabezado=tabla.horizontalHeader()
+        encabezado.setStretchLastSection(not tabla.rowCount())
+        if not tabla.rowCount():return   #vacía queda como en el diseño
+        #cada columna al ancho de su texto, si no caben se desplaza
+        tabla.setWordWrap(False)
+        tabla.resizeColumnsToContents()
+        ultima=tabla.columnCount()-1
+        libre=tabla.viewport().width()-sum(map(tabla.columnWidth,range(ultima)))
+        if libre>tabla.columnWidth(ultima):tabla.setColumnWidth(ultima,libre)
         tabla.resizeRowsToContents()
 
     def _celda_elegida(self,tabla):
-        """Texto de la primera columna de la fila seleccionada, o None."""
+        """primera columna de la fila elegida o None"""
         if not tabla.selectedItems():return None
         return tabla.item(tabla.currentRow(),0).text()
 

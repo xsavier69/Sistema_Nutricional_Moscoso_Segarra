@@ -3,7 +3,7 @@ import traceback
 from PyQt6 import QtCore,QtWidgets
 from excepciones.nutricion_error import NutricionError
 from modelo.enumeraciones import Rol
-from vista.vista import Vista
+from vista.vista import Vista,BotonesConEnter
 from vista.vista_persona import VistaPersona,VistaPerfil,VistaPeso
 from vista.vista_alimentacion import VistaAlimento,VistaCatalogo,VistaReceta,VistaConsumo
 from vista.vista_seguimiento import VistaObjetivo,VistaAlerta,VistaRegla,VistaReporte
@@ -20,20 +20,21 @@ class VistaAcercaDe(Vista,Ui_frmAcercaDe):
     def mostrar(self):self.show()
 
 
-class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
-    rol=None   #todavía no hay sesión
+class VistaInicioSesion(BotonesConEnter,QtWidgets.QMainWindow,Ui_frmInicioSesion):
+    rol=None
 
     def __init__(self,navegador):
         super().__init__()
         self.setupUi(self)
         self.navegador=navegador
         self.principal=navegador.principal
+        for boton in self.findChildren(QtWidgets.QPushButton):boton.installEventFilter(self)
 
         self.btnIngresar.clicked.connect(self.iniciar_sesion)
         self.txtUsuario.returnPressed.connect(self.txtClave.setFocus)
         self.txtClave.returnPressed.connect(self.iniciar_sesion)
         self.btnCrearAdministrador.clicked.connect(lambda:self.abrir(VistaPersona))
-        #sin cuentas no hay con qué iniciar sesión: solo se ofrece crear la del administrador
+        #la primera vez solo se crea el administrador
         hay_cuentas=bool(self.principal.controlador_persona.listar_personas())
         for control in (self.grpCredenciales,self.btnIngresar):control.setVisible(hay_cuentas)
         for control in (self.lblSinCuentas,self.btnCrearAdministrador):control.setVisible(not hay_cuentas)
@@ -44,7 +45,7 @@ class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
 
     def abrir(self,pantalla):
         nueva=pantalla(self)
-        self.resize(nueva.width(),nueva.height()+self.menuBar().sizeHint().height())   #tamaño de la pantalla que entra
+        self.resize(nueva.width(),nueva.height()+self.menuBar().sizeHint().height())
         self.setCentralWidget(nueva)
         self.setWindowTitle(nueva.windowTitle())
         nueva.mostrar()
@@ -61,7 +62,7 @@ class VistaInicioSesion(QtWidgets.QMainWindow,Ui_frmInicioSesion):
 
 
 class VistaMenu(QtWidgets.QMainWindow):
-    """Ventana principal: el menú se oculta mientras hay una pantalla abierta en otra ventana."""
+    """menú principal, cada opción se abre encima"""
     def __init__(self,navegador):
         super().__init__()
         self.setupUi(self)
@@ -93,7 +94,8 @@ class VistaMenu(QtWidgets.QMainWindow):
         self.volver()
         self.pantalla=pantalla(self)
         self.pantalla.setParent(self,QtCore.Qt.WindowType.Window)
-        self.hide()
+        self.pantalla.setWindowModality(QtCore.Qt.WindowModality.WindowModal)   #el menú queda atrás
+        self.pantalla.move(self.geometry().center()-self.pantalla.rect().center())
         self.pantalla.show()
         try:self.pantalla.mostrar()
         except NutricionError as e:self.pantalla.mostrar_error(e)
@@ -103,7 +105,6 @@ class VistaMenu(QtWidgets.QMainWindow):
             pantalla,self.pantalla=self.pantalla,None
             pantalla.close()
             pantalla.deleteLater()
-            self.show()
 
     def cerrar_sesion(self):
         self.principal.cerrar_sesion()
@@ -133,9 +134,9 @@ class VistaPrincipal:
 
     def mostrar(self):
         self.aplicacion=QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
-        #siempre en claro: con Windows en modo oscuro el texto negro de las ventanas no se lee
+        #en modo oscuro no se leían las letras
         self.aplicacion.styleHints().setColorScheme(QtCore.Qt.ColorScheme.Light)
-        #un fallo inesperado se informa sin cerrar el programa, para que los datos se guarden al salir
+        #si algo falla se avisa sin cerrar, para no perder datos
         sys.excepthook=self._informar_fallo
         self.pedir_credenciales()
         error=self.principal.error_carga

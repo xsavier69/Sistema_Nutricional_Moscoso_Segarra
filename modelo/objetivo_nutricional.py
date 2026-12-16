@@ -4,7 +4,7 @@ from modelo.objetivo import Objetivo
 from modelo.enumeraciones import TipoNutriente,TipoRegla
 
 class ObjetivoNutricional(Objetivo):
-    CALORIAS_SOBRE_MANTENIMIENTO=1000   #más que esto ya no es un objetivo sano
+    CALORIAS_SOBRE_MANTENIMIENTO=1000   #más que esto ya no es sano
     def __init__(self,id=0,fecha_inicio=None,fecha_fin=None,nutriente=TipoNutriente.CALORIAS,valor_minimo=0,valor_maximo=0):
         super().__init__(id,fecha_inicio,fecha_fin)
         self.nutriente=nutriente
@@ -17,7 +17,7 @@ class ObjetivoNutricional(Objetivo):
         return a_numero(valor,"valor máximo",minimo=valor_minimo,estricto=valor_minimo==0)
 
     def validar_maximo_para(self,persona,valor,valor_minimo,nutriente):
-        """Con calorías, el máximo debe dar al menos el metabolismo basal y no pasar mucho del mantenimiento."""
+        """en calorías no puede bajar del basal ni pasarse mucho"""
         maximo=self.validar_valor_maximo(valor,valor_minimo)
         if nutriente==TipoNutriente.CALORIAS:
             basal=persona.calcular_metabolismo_basal()
@@ -36,7 +36,7 @@ class ObjetivoNutricional(Objetivo):
         self.validar_valor_maximo(self.valor_maximo,self.validar_valor_minimo(self.valor_minimo))
 
     def calcular_cumplimiento(self,persona,desde,hasta,buscar_alimento):
-        """Porcentaje de días con consumos, dentro del objetivo, que quedan en el rango."""
+        """porcentaje de días dentro del rango"""
         dias=set(map(lambda c:c.fecha,persona.obtener_consumos(max(desde,self.fecha_inicio),min(hasta,self.fecha_fin))))
         if not dias:return 0.0
         cumplidos=0

@@ -21,6 +21,9 @@ class Alimento:
             getattr(self._info,"validar_"+n.value)(self._info.obtener(n))
 
     def obtener_info_por_100g(self):return self._info
+    def unidad(self):
+        return "ml" if self.categoria==CategoriaAlimento.BEBIDA else "g"
+
     def calcular_nutrientes(self,gramos):
         return self.obtener_info_por_100g().escalar(gramos/100)
 

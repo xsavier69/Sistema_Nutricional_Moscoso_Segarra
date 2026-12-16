@@ -13,7 +13,7 @@ from vista.ventanas.frmReceta import Ui_frmReceta
 from vista.ventanas.frmConsumo import Ui_frmConsumo
 
 class VistaBusqueda(Vista):
-    """Búsqueda y tabla comunes del catálogo y de la gestión de alimentos."""
+    """búsqueda y tabla de alimentos"""
     def mostrar(self):self.filtrar()
 
     def filtrar(self):
@@ -119,6 +119,7 @@ class VistaReceta(Vista,Ui_frmReceta):
         self._conectar(self.btnGuardar,self.pedir_datos_receta)
         self._conectar(self.btnModificar,self.modificar)
         self._conectar(self.btnEliminar,self.eliminar)
+        self.cmbIngrediente.currentIndexChanged.connect(lambda:self._poner_unidad(self.cmbIngrediente,self.dspnGramos))
         self.cmbReceta.currentIndexChanged.connect(lambda:self._ejecutar(self.cargar_receta))
 
     def mostrar(self):
@@ -165,10 +166,12 @@ class VistaReceta(Vista,Ui_frmReceta):
         self.mostrar_ingredientes()
 
     def mostrar_ingredientes(self):
-        nombres={}
-        for a in self.principal.controlador_alimento.listar_alimentos():nombres[a.id]=a.nombre
-        self._llenar_tabla(self.tblIngredientes,map(lambda par:[par[0],nombres.get(par[0],"(eliminado)"),f"{par[1]:g}"],
-                                                    self.ingredientes.items()))
+        buscar=self.principal.controlador_alimento.buscar_alimento
+        filas=[]
+        for id,gramos in self.ingredientes.items():
+            alimento=buscar(id)
+            filas.append([id,alimento.nombre,f"{gramos:g} {alimento.unidad()}"])
+        self._llenar_tabla(self.tblIngredientes,filas)
         self.lblPesoTotal.setText(f"Peso total: {sum(self.ingredientes.values()):g} g")
 
     def _armar_receta(self,id):
@@ -212,6 +215,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
         self.cmbPersona.currentIndexChanged.connect(lambda:self._ejecutar(self._actualizar))
         self.dtFecha.dateChanged.connect(lambda:self._ejecutar(self._actualizar))
         self.tblConsumos.itemSelectionChanged.connect(self.cargar_seleccion)
+        self.cmbAlimento.currentIndexChanged.connect(lambda:self._poner_unidad(self.cmbAlimento,self.dspnGramos))
 
     def mostrar(self):
         self._llenar_personas(self.cmbPersona)
@@ -240,7 +244,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
                 self.id_elegido=consumo.id
                 self.consumo=consumo
                 self.lblIdValor.setText(elegido)
-                #sin avisar del cambio de fecha: si no, la tabla se recarga y se pierde la fila elegida
+                #se bloquea para que la tabla no se recargue y se pierda la fila
                 self.dtFecha.blockSignals(True)
                 self.dtFecha.setDate(consumo.fecha)
                 self.dtFecha.blockSignals(False)
@@ -260,7 +264,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
         self._terminar("Consumo registrado.")
 
     def modificar(self):
-        #de un consumo ya registrado solo se corrige la cantidad
+        #solo se corrige la cantidad
         self._exigir_seleccion(self.id_elegido)
         c=self.consumo
         if (self.cmbAlimento.currentData()!=c.id_alimento or self.cmbTipoComida.currentText()!=c.tipo_comida.name
@@ -279,7 +283,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
     def refrescar(self):self._actualizar()
 
     def _actualizar(self):
-        self.id_elegido=0   #al recargar la tabla ya no hay fila elegida
+        self.id_elegido=0   #al recargar ya no hay fila elegida
         self.consumo=None
         id=self.cmbPersona.currentData()
         if not id:return self.mostrar_historial([])
@@ -291,7 +295,7 @@ class VistaConsumo(Vista,Ui_frmConsumo):
         alimento=self.principal.controlador_alimento.buscar_alimento(consumo.id_alimento)
         calorias=consumo.calcular_nutrientes(alimento).obtener(TipoNutriente.CALORIAS)
         return [consumo.id,consumo.fecha,consumo.tipo_comida.name,alimento.nombre,
-                f"{consumo.get_cantidad_gramos():g}",f"{calorias:.1f}"]
+                f"{consumo.get_cantidad_gramos():g} {alimento.unidad()}",f"{calorias:.1f}"]
 
     def mostrar_historial(self,consumos):self._llenar_tabla(self.tblConsumos,map(self._fila,consumos))
     def mostrar_resumen_diario(self,totales):self.lblResumenDiario.setText(str(totales).replace(" | ","\n"))

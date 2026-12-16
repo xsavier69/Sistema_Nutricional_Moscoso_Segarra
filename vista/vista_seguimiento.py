@@ -28,7 +28,7 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
         self._conectar(self.btnEliminar,self.eliminar)
         self._conectar(self.btnEvaluar,self.evaluar)
         self.cmbPersona.currentIndexChanged.connect(lambda:self._ejecutar(self._cambiar_persona))
-        #al cambiar el tipo, el diseño muestra solo su grupo; aquí se deja así desde el inicio
+        #muestra desde el inicio solo el grupo del tipo elegido
         self.grpObjetivoNutricional.setVisible(self.rbtNutricional.isChecked())
         self.grpObjetivoPeso.setVisible(self.rbtPeso.isChecked())
 
@@ -50,7 +50,7 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
         self._poner_peso_actual()
 
     def _poner_peso_actual(self):
-        #la meta de peso parte del peso actual de la persona
+        #la meta arranca en el peso actual
         if self.cmbPersona.currentData():
             self.dspnPesoMeta.setValue(self.principal.controlador_persona.buscar_persona(self.cmbPersona.currentData()).get_peso_actual_kg())
 
@@ -98,7 +98,7 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
         persona=self.principal.controlador_persona.buscar_persona(self.cmbPersona.currentData())
         porcentaje=objetivo.calcular_cumplimiento(persona,self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate(),
                                                   self.principal.controlador_alimento.buscar_alimento)
-        descripcion=str(objetivo).split(" ",5)[5]   #sin el id ni las fechas, que tienen su columna
+        descripcion=str(objetivo).split(" ",5)[5]   #quita id y fechas, ya tienen columna
         return [objetivo.id,descripcion,f"{texto_fecha(objetivo.fecha_inicio)} a {texto_fecha(objetivo.fecha_fin)}",
                 "Sí" if cumple else "No",f"{porcentaje:.0f}"]
 
@@ -148,7 +148,7 @@ class VistaRegla(Vista,Ui_frmRegla):
         self.spnGravedad.setValue(self.spnGravedad.minimum())
 
     def _activar_nutriente(self):
-        #el nutriente solo se usa en las reglas de límite máximo o mínimo
+        #solo máximo y mínimo usan nutriente
         usa=self.cmbTipoRegla.currentIndex()>0 and ReglaDeAlerta().usa_nutriente(
             ReglaDeAlerta().validar_tipo(self.cmbTipoRegla.currentText()))
         self.cmbNutriente.setEnabled(usa)
@@ -187,8 +187,8 @@ class VistaRegla(Vista,Ui_frmRegla):
 
 class VistaReporte(Vista,Ui_frmReporte):
     CARPETA_REPORTES="reportes"
-    OPCION_CUMPLIMIENTO=32   #número del reporte de todas las personas en Rol.opciones_permitidas()
-    #campos que usa cada reporte; los demás se desactivan
+    OPCION_CUMPLIMIENTO=32   #número del reporte de todos en Rol
+    #campos que usa cada reporte
     CAMPOS={"Historial de consumos":("cmbPersona","dtDesde","dtHasta","cmbTipoComida"),
             "Días sobre un umbral":("cmbPersona","cmbNutriente","dspnUmbral"),
             "Consumo por categoría":("cmbPersona","dtDesde","dtHasta"),
@@ -197,13 +197,13 @@ class VistaReporte(Vista,Ui_frmReporte):
             "Evolución de peso e IMC":("cmbPersona","dtDesde","dtHasta"),
             "Balance de macronutrientes":("cmbPersona","dtDesde","dtHasta")}
     PARAMETROS=("cmbPersona","dtDesde","dtHasta","cmbTipoComida","cmbNutriente","dspnUmbral")
-    #el promedio mezcla kcal, g y mg, y el cumplimiento solo vale 0 o 100: en barras no dicen nada
-    GRAFICABLES=("Historial de consumos","Días sobre un umbral","Consumo por categoría","Evolución de peso e IMC","Balance de macronutrientes")
+    #cumplimiento solo es 0 o 100, no se grafica
+    GRAFICABLES=("Historial de consumos","Promedio diario","Días sobre un umbral","Consumo por categoría","Evolución de peso e IMC","Balance de macronutrientes")
 
     def __init__(self,ventana):
         super().__init__(ventana)
         self.reporte=None
-        self.tipo=""   #tipo del reporte generado, para elegir su gráfico
+        self.tipo=""   #para saber qué gráfico hacer
         self._conectar(self.btnGenerar,self.pedir_parametros)
         self._conectar(self.btnGraficar,self.graficar)
         self._conectar(self.btnExportar,self.exportar)
@@ -211,7 +211,7 @@ class VistaReporte(Vista,Ui_frmReporte):
         self.cmbTipoReporte.currentIndexChanged.connect(self._activar_campos)
 
     def mostrar(self):
-        #el reporte de todas las personas no existe en la lista del usuario
+        #el usuario no ve el reporte de todos
         if self.OPCION_CUMPLIMIENTO not in self.principal.get_persona_activa().rol.opciones_permitidas():
             self.cmbTipoReporte.removeItem(self.cmbTipoReporte.findText("Cumplimiento de objetivos"))
         self._llenar_personas(self.cmbPersona)
@@ -245,7 +245,7 @@ class VistaReporte(Vista,Ui_frmReporte):
         if elegido not in self.CAMPOS:
             self.cmbTipoReporte.setFocus()
             raise NutricionError("Elija el tipo de reporte.")
-        #la persona se lee una sola vez; el cumplimiento es de todas
+        #cumplimiento no pide persona
         if "cmbPersona" in self.CAMPOS[elegido]:id=self._dato_elegido(self.cmbPersona,"persona")
         match elegido:
             case "Historial de consumos":
@@ -278,17 +278,17 @@ class VistaReporte(Vista,Ui_frmReporte):
         self.lblRecomendacion.setText("Recomendación: "+reporte.recomendacion)
 
     def graficar(self):
-        """Genera el reporte y abre su gráfico, con la recomendación, en una ventana propia."""
+        """genera el reporte y abre su gráfico"""
         self.pedir_parametros()
         if not self.reporte.get_filas():raise NutricionError("El reporte no tiene datos para graficar.")
-        VistaGrafico(self,self.reporte,self.tipo).show()   #sin bloquear: el programa se sigue usando
+        VistaGrafico(self,self.reporte,self.tipo).show()   #sin bloquear el programa
 
     def exportar(self):
         if not self.reporte:raise NutricionError("Primero genere un reporte.")
         nombre,aceptado=QtWidgets.QInputDialog.getText(self,self.TITULO+" Exportar","Nombre del archivo (sin extensión):")
         if not aceptado:return
         nombre=nombre.strip()
-        #solo letras, números, espacios y guiones: así el archivo queda dentro de la carpeta de reportes
+        #sin símbolos raros para que quede en la carpeta de reportes
         if not nombre or not all(map(lambda c:c.isalnum() or c in " _-",nombre)):
             raise DatoInvalidoError("nombre del archivo",nombre)
         ruta=os.path.join(self.CARPETA_REPORTES,nombre+".dat")
@@ -298,7 +298,7 @@ class VistaReporte(Vista,Ui_frmReporte):
 
 
 class VistaGrafico(QtWidgets.QDialog,Ui_frmGrafico):
-    """Gráfico de matplotlib dentro de una ventana del programa."""
+    """gráfico dentro de una ventana"""
     COLORES_IMC=("#9ecae1","#a1d99b","#fdd49e","#fc9272")   #bajo peso, normal, sobrepeso, obesidad
 
     def __init__(self,padre,reporte,tipo):
@@ -313,20 +313,31 @@ class VistaGrafico(QtWidgets.QDialog,Ui_frmGrafico):
         match tipo:
             case "Evolución de peso e IMC":self._imc(ejes,filas)
             case "Balance de macronutrientes":self._macronutrientes(ejes,filas)
+            case "Promedio diario":self._pastel(ejes,filas)
             case _:self._barras(ejes,filas,reporte.encabezados[-1])
         ejes.set_title(reporte.titulo,fontsize=10)
         figura.tight_layout()
 
     def _barras(self,ejes,filas,medida):
-        """La primera columna es el nombre de la barra y la última su valor (el historial suma cada día)."""
+        """primera columna el nombre y la última el valor"""
         totales={}
         for fila in filas:totales[fila[0]]=totales.get(fila[0],0)+float(fila[-1])
         ejes.bar(list(totales),list(totales.values()))
         ejes.set_ylabel(medida)
         ejes.tick_params(axis="x",labelrotation=45)
 
+    def _pastel(self,ejes,filas):
+        """pastel con proteínas, carbohidratos y grasas"""
+        partes=filas[1:4]
+        valores=list(map(lambda f:float(f[1]),partes))
+        if not sum(valores):
+            ejes.text(0.5,0.5,"Sin consumos en el periodo",ha="center")
+            ejes.axis("off")
+            return
+        ejes.pie(valores,labels=list(map(lambda f:f"{f[0].capitalize()} ({f[1]} g)",partes)),autopct="%.0f %%",startangle=90)
+
     def _imc(self,ejes,filas):
-        """Curva del IMC sobre franjas de color con los rangos clínicos; cada punto lleva su peso."""
+        """curva del IMC sobre los rangos, con el peso en cada punto"""
         imcs=list(map(lambda f:float(f[2]),filas))
         abajo,arriba=min(16,min(imcs)-1),max(32,max(imcs)+1)
         inferior=abajo
@@ -343,7 +354,7 @@ class VistaGrafico(QtWidgets.QDialog,Ui_frmGrafico):
         ejes.legend(loc="upper left",fontsize=8)
 
     def _macronutrientes(self,ejes,filas):
-        """Barras horizontales apiladas al 100 %: porcentaje calórico real frente a la meta."""
+        """barras al 100 %, real contra meta"""
         izquierda=[0,0]
         for fila in filas:
             valores=[float(fila[2]),float(fila[4])]

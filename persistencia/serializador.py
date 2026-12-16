@@ -5,7 +5,7 @@ from excepciones.persistencia_error import PersistenciaError
 class Serializador:
 
     def serializar(self,objeto,ruta):
-        #escribe en un temporal y lo reemplaza de golpe: un corte nunca deja el archivo a medias
+        #primero a un temporal, así un corte no daña el archivo
         temporal=ruta+".tmp"
         try:
             os.makedirs(os.path.dirname(ruta) or ".",exist_ok=True)

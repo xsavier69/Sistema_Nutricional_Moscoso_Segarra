@@ -7,7 +7,7 @@ class ReglaDeAlerta:
     GRAVEDAD_MINIMA=1
     GRAVEDAD_MAXIMA=5
 
-    #id_persona e id_objetivo solo los tienen las reglas creadas a partir de un objetivo
+    #los ids solo van en reglas que salen de un objetivo
     def __init__(self,nombre="",tipo=TipoRegla.LIMITE_MAXIMO,nutriente=None,limite=0,gravedad=1,id_persona=None,id_objetivo=None):
         self.nombre=nombre
         self.tipo=tipo
@@ -19,7 +19,7 @@ class ReglaDeAlerta:
 
 
     def aplica_a(self,persona,fecha):
-        """Las reglas generales valen para todos; las de un objetivo, solo para su persona mientras el objetivo esté vigente."""
+        """las generales son para todos, las otras solo mientras dure el objetivo"""
         if self.id_persona is None:return True
         if self.id_persona!=persona.id:return False
         return any(map(lambda o:o.id==self.id_objetivo and o.esta_vigente(fecha),persona.get_objetivos()))
@@ -44,7 +44,7 @@ class ReglaDeAlerta:
         self.validar_gravedad(self.gravedad)
 
     def evaluar(self,persona,fecha,buscar_alimento):
-        """Devuelve la alerta generada, o None si la regla se cumple ese día."""
+        """devuelve la alerta o None"""
         mensaje=None
         match self.tipo:
             case TipoRegla.LIMITE_MAXIMO|TipoRegla.LIMITE_MINIMO:

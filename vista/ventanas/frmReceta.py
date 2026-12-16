@@ -210,7 +210,7 @@ class Ui_frmReceta(object):
         item = self.tblIngredientes.horizontalHeaderItem(1)
         item.setText(_translate("frmReceta", "Alimento"))
         item = self.tblIngredientes.horizontalHeaderItem(2)
-        item.setText(_translate("frmReceta", "Gramos"))
+        item.setText(_translate("frmReceta", "Cantidad"))
         self.lblPesoTotal.setText(_translate("frmReceta", "Peso total: 0 g"))
         self.btnGuardar.setText(_translate("frmReceta", "Guardar"))
         self.btnGuardar.setToolTip(_translate("frmReceta", "Guardar el registro nuevo"))

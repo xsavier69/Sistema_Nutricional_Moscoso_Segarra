@@ -1,5 +1,6 @@
 from datetime import date
-from modelo.conversiones import siguiente_id,buscar_por_id
+from modelo.repositorio import Repositorio
+from modelo.conversiones import siguiente_id
 
 class ControladorConsumo:
     def __init__(self,controlador_persona,controlador_alimento):
@@ -7,12 +8,12 @@ class ControladorConsumo:
         self.controlador_alimento=controlador_alimento
 
     def _buscar_consumo(self,persona,id_consumo):
-        return buscar_por_id(persona.obtener_consumos(date.min,date.max),id_consumo,"consumo")
+        return Repositorio("consumo",persona.obtener_consumos(date.min,date.max)).buscar(id_consumo)
 
     def registrar_consumo(self,id,consumo):
         persona=self.controlador_persona.buscar_persona(id)
         consumo.validar()
-        self.controlador_alimento.buscar_alimento(consumo.id_alimento)   #el alimento debe existir
+        self.controlador_alimento.buscar_alimento(consumo.id_alimento)   #el alimento tiene que existir
         consumo.id=siguiente_id(persona.obtener_consumos(date.min,date.max))
         persona.agregar_consumo(consumo)
 

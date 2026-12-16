@@ -6,7 +6,7 @@ from vista.ventanas.frmPerfil import Ui_frmPerfil
 from vista.ventanas.frmPeso import Ui_frmPeso
 
 class VistaDatosPersona(Vista):
-    """Campos comunes de las pantallas Personas y Mi perfil."""
+    """campos comunes de Personas y Mi perfil"""
     def __init__(self,ventana):
         super().__init__(ventana)
         self.dtFechaNacimiento.setMaximumDate(date.today())
@@ -42,7 +42,7 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
     def __init__(self,ventana):
         super().__init__(ventana)
         self.id_elegido=0
-        #abierta desde el inicio de sesión (todavía sin cuentas) solo sirve para crear al administrador
+        #sin cuentas solo sirve para crear el administrador
         self.registro=ventana.rol is None
         self._conectar(self.btnLimpiar,self.limpiar)
         self._conectar(self.btnGuardar,self.pedir_datos_persona)
@@ -110,7 +110,7 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
         self.principal.controlador_seguimiento.eliminar_reglas_de(id)
 
     def refrescar(self):
-        #la propia cuenta eliminada o con otro rol: se vuelve a iniciar sesión
+        #si es la propia cuenta toca iniciar sesión otra vez
         activa=self.principal.get_persona_activa()
         if activa is None or activa.rol!=self.ventana.rol:
             if activa:self.mostrar_mensaje("Su rol cambió: vuelva a iniciar sesión.")
@@ -168,7 +168,7 @@ class VistaPeso(Vista,Ui_frmPeso):
         id=self.cmbPersona.currentData()
         if not id:return self.mostrar_evolucion_peso({})
         cp=self.principal.controlador_persona
-        self.dspnPeso.setValue(cp.buscar_persona(id).get_peso_actual_kg())   #se parte del peso actual
+        self.dspnPeso.setValue(cp.buscar_persona(id).get_peso_actual_kg())   #arranca en el peso actual
         self.mostrar_evolucion_peso(cp.obtener_evolucion_peso(id))
 
     def mostrar_evolucion_peso(self,historial):

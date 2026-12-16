@@ -4,17 +4,17 @@ from modelo.enumeraciones import TipoObjetivoPeso,TipoNutriente,TipoRegla
 from modelo.objetivo import Objetivo
 
 class ObjetivoPeso(Objetivo):
-    #cambios de calorías sobre el mantenimiento que le sirven a una persona promedio
-    DEFICIT_KCAL=500      #unos 0,5 kg menos por semana
-    SUPERAVIT_KCAL=300    #ganar músculo sin acumular mucha grasa
+    #calorías que se suman o restan al mantenimiento
+    DEFICIT_KCAL=500      #como 0,5 kg menos por semana
+    SUPERAVIT_KCAL=300    #para ganar músculo sin mucha grasa
     SUPERAVIT_MAXIMO_KCAL=500
     MARGEN_KCAL=250       #para mantenerse
-    #gramos de proteína por kg de peso que pide cada meta
+    #proteína por kg según la meta
     PROTEINA_POR_KG={TipoObjetivoPeso.PERDER_PESO:1.2,TipoObjetivoPeso.MANTENER_PESO:1.0,TipoObjetivoPeso.GANAR_MASA_MUSCULAR:1.6}
-    #límites razonables de la meta
+    #límites de la meta
     PERDIDA_MAXIMA_SEMANA_KG=1.0
     GANANCIA_MAXIMA_SEMANA_KG=0.5
-    IMC_MINIMO=18.5        #no se puede bajar a bajo peso
+    IMC_MINIMO=18.5        #no bajar a bajo peso
     IMC_MAXIMO=30          #ni subir a obesidad
     DIFERENCIA_MANTENER_KG=2
     TOLERANCIA_MAXIMA_KG=5
@@ -34,7 +34,7 @@ class ObjetivoPeso(Objetivo):
         return tolerancia
 
     def validar_meta_para(self,persona,valor,tipo,inicio,fin):
-        """La meta tiene que ser alcanzable y sana para la persona en el tiempo del objetivo."""
+        """que la meta se pueda lograr sin riesgo"""
         meta=self.validar_peso_meta_kg(valor)
         peso=persona.get_peso_actual_kg()
         semanas=max(1,(fin-inicio).days/7)
@@ -72,13 +72,13 @@ class ObjetivoPeso(Objetivo):
         self.validar_meta_para(persona,self.peso_meta_kg,self.tipo,self.fecha_inicio,self.fecha_fin)
 
     def _pesos(self,persona,desde,hasta):
-        #pesos registrados dentro del periodo, en orden de fecha
+        #pesos del periodo por fecha
         pesos=[]
         for fecha,peso in persona.get_historial_peso().items():
             if desde<=fecha<=hasta:pesos.append(peso)
         return pesos
 
-    #buscar_alimento no se usa con el peso, pero mantiene la firma común de Objetivo
+    #buscar_alimento no se usa aquí, va por la firma de Objetivo
     def evaluar(self,persona,desde,hasta,buscar_alimento=None):
         pesos=self._pesos(persona,desde,hasta)
         if not pesos:return False
@@ -88,7 +88,7 @@ class ObjetivoPeso(Objetivo):
             case _:return abs(pesos[-1]-self.peso_meta_kg)<=self.tolerancia_kg
 
     def calcular_cumplimiento(self,persona,desde,hasta,buscar_alimento=None):
-        """100 si el último peso está en la meta; si no, el avance desde el primer peso del periodo."""
+        """100 si ya llegó, si no lo que ha avanzado"""
         pesos=self._pesos(persona,desde,hasta)
         if not pesos:return 0.0
         if self.evaluar(persona,desde,hasta):return 100.0
@@ -96,14 +96,14 @@ class ObjetivoPeso(Objetivo):
         return max(0.0,100*(1-abs(pesos[-1]-self.peso_meta_kg)/inicial)) if inicial else 0.0
 
     def generar_reglas(self,persona):
-        """Reglas con las calorías de mantenimiento de la persona, subidas o bajadas según la meta."""
+        """reglas según las calorías de mantenimiento"""
         mantenimiento=persona.calcular_calorias_diarias()
         basal=persona.calcular_metabolismo_basal()
         proteina=self.PROTEINA_POR_KG[self.tipo]*persona.get_peso_actual_kg()
         reglas=[self._regla(persona,"proteína mínima",TipoRegla.LIMITE_MINIMO,TipoNutriente.PROTEINAS,proteina,2)]
         match self.tipo:
             case TipoObjetivoPeso.PERDER_PESO:
-                #el déficit nunca deja comer menos que el metabolismo basal
+                #nunca menos que el basal
                 reglas.append(self._regla(persona,"calorías máximas (déficit)",TipoRegla.LIMITE_MAXIMO,TipoNutriente.CALORIAS,
                                           max(mantenimiento-self.DEFICIT_KCAL,basal),3))
                 reglas.append(self._regla(persona,"calorías mínimas (metabolismo basal)",TipoRegla.LIMITE_MINIMO,TipoNutriente.CALORIAS,basal,4))

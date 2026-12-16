@@ -7,7 +7,7 @@ from modelo.informacion_nutricional import InformacionNutricional
 
 class Persona:
     LARGO_MINIMO_CLAVE=3
-    #límite superior de cada rango clínico del IMC
+    #hasta dónde llega cada rango de IMC
     RANGOS_IMC=((18.5,"BAJO PESO"),(25,"NORMAL"),(30,"SOBREPESO"),(float("inf"),"OBESIDAD"))
 
     def __init__(self,id=0,nombre="",fecha_nacimiento=None,sexo="M",altura_cm=0,peso_actual_kg=0,nivel_actividad=NivelActividad.SEDENTARIO,nombre_usuario="",clave="",rol=Rol.USUARIO):
@@ -21,7 +21,7 @@ class Persona:
         self.nombre_usuario=nombre_usuario
         self.clave=clave
         self.rol=rol
-        #el peso inicial queda registrado para que un peso antiguo no reemplace al actual
+        #se guarda el primer peso para que uno antiguo no pise al actual
         self._historial_peso={date.today():peso_actual_kg} if peso_actual_kg else {}
         self._consumos=[]
         self._objetivos=[]
@@ -34,7 +34,7 @@ class Persona:
     def validar_nombre(self,valor):return a_texto(valor,"nombre")
     def validar_fecha_nacimiento(self,valor):
         fecha=a_fecha(valor,"fecha de nacimiento",permitir_futura=False)
-        #con menos de un año los cálculos de metabolismo y calorías no tienen sentido
+        #mínimo un año, si no los cálculos no tienen sentido
         if (date.today()-fecha).days<365:raise DatoInvalidoError("fecha de nacimiento",str(valor))
         return fecha
     def validar_fecha_peso(self,valor):return a_fecha(valor,"fecha del peso",permitir_futura=False)
@@ -69,7 +69,7 @@ class Persona:
     def calcular_edad(self):
         hoy=date.today()
         edad=hoy.year-self.fecha_nacimiento.year
-        #si este año todavía no llega su cumpleaños, tiene un año menos
+        #si todavía no cumple años se resta uno
         if (hoy.month,hoy.day)<(self.fecha_nacimiento.month,self.fecha_nacimiento.day):edad-=1
         return edad
 
@@ -91,7 +91,7 @@ class Persona:
         self._peso_actual_kg=self._historial_peso[max(self._historial_peso)]
 
     def conservar_registros(self,anterior):
-        """Al modificar una persona, traspasa lo registrado en la versión anterior."""
+        """pasa los registros de la versión anterior"""
         self._historial_peso=dict(anterior._historial_peso)
         if self._peso_actual_kg!=anterior._peso_actual_kg:
             self._historial_peso[date.today()]=self._peso_actual_kg
@@ -120,7 +120,7 @@ class Persona:
         return list(filter(lambda o:o.esta_vigente(date.today()),self._objetivos))
 
     def agregar_alerta(self,alerta):
-        #detectar dos veces la misma situación no duplica la alerta
+        #para no repetir alertas
         if str(alerta) not in map(str,self._alertas):self._alertas.append(alerta)
 
     def __str__(self):

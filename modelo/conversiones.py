@@ -1,10 +1,8 @@
 import math
 from datetime import date
 from excepciones.dato_invalido_error import DatoInvalidoError
-from excepciones.entidad_no_encontrada_error import EntidadNoEncontradaError
 
-#conversiones comunes que usan los validar_<campo> de las entidades
-
+#conversiones comunes
 def a_texto(valor,campo):
     texto=str(valor or "").strip()
     if not texto:raise DatoInvalidoError(campo,texto)
@@ -24,7 +22,7 @@ def a_fecha(valor,campo,permitir_futura=True):
     if not permitir_futura and fecha>date.today():raise DatoInvalidoError(campo,str(valor))
     return fecha
 
-def texto_fecha(fecha):return fecha.strftime("%d/%m/%Y")   #igual que en los campos de fecha de las ventanas
+def texto_fecha(fecha):return fecha.strftime("%d/%m/%Y")   #mismo formato que en las ventanas
 
 def a_id(valor,campo="id"):
     texto=str(valor).strip()
@@ -32,16 +30,11 @@ def a_id(valor,campo="id"):
     return int(texto)
 
 def siguiente_id(elementos):
-    #autoincremental: uno más que el mayor id existente
+    #el mayor id más uno
     return max(map(lambda e:e.id,elementos),default=0)+1
 
-def buscar_por_id(elementos,id,tipo):
-    for elemento in elementos:
-        if elemento.id==id:return elemento
-    raise EntidadNoEncontradaError(tipo,id)
-
 def a_opcion(valor,enumeracion,campo):
-    #acepta el miembro, su nombre o su número de menú (desde 1)
+    #sirve el miembro, el nombre o el número
     if isinstance(valor,enumeracion):return valor
     texto=str(valor).strip().upper()
     for numero,miembro in enumerate(enumeracion,1):

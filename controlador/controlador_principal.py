@@ -1,6 +1,7 @@
 from excepciones.nutricion_error import NutricionError
 from excepciones.persistencia_error import PersistenciaError
 from persistencia.gestor_archivos import GestorArchivos
+from modelo.repositorio import Repositorio
 from controlador.controlador_persona import ControladorPersona
 from controlador.controlador_alimento import ControladorAlimento
 from controlador.controlador_consumo import ControladorConsumo
@@ -16,10 +17,11 @@ class ControladorPrincipal:
         self._crear_controladores([],[],[])
 
     def _crear_controladores(self,personas,alimentos,reglas):
-        self.controlador_persona=ControladorPersona(personas)
-        self.controlador_alimento=ControladorAlimento(self.controlador_persona,alimentos)
+        #un repositorio por cada tipo de dato, las reglas no tienen id
+        self.controlador_persona=ControladorPersona(Repositorio("persona",personas))
+        self.controlador_alimento=ControladorAlimento(self.controlador_persona,Repositorio("alimento",alimentos))
         self.controlador_consumo=ControladorConsumo(self.controlador_persona,self.controlador_alimento)
-        self.controlador_seguimiento=ControladorSeguimiento(self.controlador_persona,self.controlador_alimento,reglas)
+        self.controlador_seguimiento=ControladorSeguimiento(self.controlador_persona,self.controlador_alimento,Repositorio("regla",reglas,lambda r:(r.id_persona,r.nombre)))
         self.controlador_reporte=ControladorReporte(self.controlador_persona,self.controlador_alimento,self.controlador_seguimiento)
 
     def _cargar_datos(self):
@@ -29,7 +31,7 @@ class ControladorPrincipal:
         self._persona_activa=None
 
     def get_persona_activa(self):
-        #se busca de nuevo por id: si la persona se modificó, se devuelve la versión actual (None si se eliminó)
+        #al modificar cambia el objeto, por eso se busca otra vez
         if self._persona_activa is None:return None
         id=self._persona_activa.id
         self._persona_activa=None
@@ -47,12 +49,11 @@ class ControladorPrincipal:
     def cerrar_sesion(self):self._persona_activa=None
 
     def restaurar_respaldo(self):
-        """Recupera los .dat desde el respaldo y los vuelve a cargar."""
         self.gestor_archivos.restaurar_respaldo()
         self._cargar_datos()
 
     def iniciar(self):
-        #un archivo dañado no detiene el programa: se arranca vacío y la vista ofrece restaurar
+        #con un archivo dañado se entra vacío y se ofrece restaurar
         try:self._cargar_datos()
         except PersistenciaError as e:self.error_carga=e
         try:VistaPrincipal(self).mostrar()
@@ -60,7 +61,7 @@ class ControladorPrincipal:
 
     def guardar_todo(self):
         g=self.gestor_archivos
-        #con una carga fallida no se respalda: el respaldo bueno no se pisa con archivos dañados
+        #no pisar el respaldo bueno
         if self.error_carga is None:g.crear_respaldo()
         g.guardar_personas(self.controlador_persona.listar_personas())
         g.guardar_alimentos(self.controlador_alimento.listar_alimentos())

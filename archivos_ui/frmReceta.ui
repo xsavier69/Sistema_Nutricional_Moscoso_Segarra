@@ -311,7 +311,7 @@
         </column>
         <column>
          <property name="text">
-          <string>Gramos</string>
+          <string>Cantidad</string>
          </property>
         </column>
        </widget>

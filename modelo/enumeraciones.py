@@ -12,8 +12,7 @@ class Rol(Enum):
     USUARIO=auto()
 
     def opciones_permitidas(self):
-        """Números de las funciones del menú que ve cada rol (la numeración la usa la vista).
-        Solo administrador: 5-8 personas, 12-15 alimentos, 25-27 reglas, 32 cumplimiento, 33 respaldo."""
+        """números de las opciones que ve cada rol"""
         todas=list(range(1,34))
         match self:
             case Rol.ADMINISTRADOR:return todas
@@ -37,7 +36,7 @@ class CategoriaAlimento(Enum):
     OTRO=auto()
 
 class TipoNutriente(Enum):
-    #el valor es el nombre del atributo en InformacionNutricional, en el orden de su constructor
+    #el valor es el nombre del atributo en InformacionNutricional
     CALORIAS="calorias"
     PROTEINAS="proteinas"
     CARBOHIDRATOS="carbohidratos"

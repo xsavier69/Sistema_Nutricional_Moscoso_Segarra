@@ -6,14 +6,14 @@ from modelo.reporte import Reporte
 from modelo.conversiones import texto_fecha
 
 class ControladorReporte:
-    MARGEN_CALORIAS=0.1        #10 % sobre o bajo el requerimiento diario todavía es adecuado
+    MARGEN_CALORIAS=0.1        #hasta 10 % arriba o abajo está bien
     MAXIMO_SODIO_MG=2300
     MAXIMO_AZUCARES_G=50
     MINIMO_FIBRA_G=25
-    PROTEINA_MINIMA_KG=1.2     #gramos de proteína por kg de peso
+    PROTEINA_MINIMA_KG=1.2     #gramos de proteína por kg
     PROTEINA_MAXIMA_KG=1.6
-    GRASAS_META=0.30           #parte de las calorías que deberían venir de grasas
-    AZUCARES_MAXIMO=0.10       #y como máximo de azúcares (carbohidratos simples)
+    GRASAS_META=0.30           #parte de las calorías que vienen de grasas
+    AZUCARES_MAXIMO=0.10       #máximo de azúcares
     KCAL_POR_GRAMO={TipoNutriente.PROTEINAS:4,TipoNutriente.CARBOHIDRATOS:4,TipoNutriente.GRASAS:9}
 
     def __init__(self,controlador_persona,controlador_alimento,controlador_seguimiento):
@@ -28,7 +28,7 @@ class ControladorReporte:
         return sorted(set(map(lambda c:c.fecha,persona.obtener_consumos(desde,hasta))))
 
     def _promedio(self,persona,desde,hasta):
-        """Promedio diario de nutrientes en los días con consumos, y cuántos días son."""
+        """promedio por día y cuántos días hay"""
         dias=self._dias(persona,desde,hasta)
         buscar=self.controlador_alimento.buscar_alimento
         total=reduce(lambda t,d:t.sumar(persona.calcular_totales_del_dia(d,buscar)),dias,InformacionNutricional())
@@ -43,12 +43,12 @@ class ControladorReporte:
         return f"Promedia {calorias:.0f} kcal/día, cerca de sus {necesarias:.0f} kcal necesarias: mantenga ese consumo."
 
     def reporte_historial(self,id,desde,hasta,tipo):
-        """Filtro: consumos del periodo, de un tipo de comida o de todos (tipo None)."""
+        """consumos del periodo, tipo None son todas las comidas"""
         persona=self._persona(id)
-        reporte=Reporte(f"Historial de {persona.nombre} {self._periodo(desde,hasta)}",["Fecha","Comida","Alimento","Gramos","Calorías"])
+        reporte=Reporte(f"Historial de {persona.nombre} {self._periodo(desde,hasta)}",["Fecha","Comida","Alimento","Cantidad","Calorías"])
         for c in filter(lambda c:tipo is None or c.tipo_comida==tipo,persona.obtener_consumos(desde,hasta)):
             alimento=self.controlador_alimento.buscar_alimento(c.id_alimento)
-            reporte.agregar_fila([texto_fecha(c.fecha),c.tipo_comida.name,alimento.nombre,f"{c.get_cantidad_gramos():g}",
+            reporte.agregar_fila([texto_fecha(c.fecha),c.tipo_comida.name,alimento.nombre,f"{c.get_cantidad_gramos():g} {alimento.unidad()}",
                                   f"{c.calcular_nutrientes(alimento).obtener(TipoNutriente.CALORIAS):.1f}"])
         if not reporte.get_filas():reporte.recomendacion="No hay consumos en el periodo: registre lo que come cada día."
         elif tipo:reporte.recomendacion=f"Solo incluye {tipo.name}: para compararlo con su requerimiento diario elija todas las comidas."
@@ -58,7 +58,7 @@ class ControladorReporte:
         return reporte
 
     def reporte_sobre_umbral(self,id,nutriente,umbral):
-        """Filtro: días en que el total del nutriente supera el umbral."""
+        """días en que se pasa del umbral"""
         persona=self._persona(id)
         reporte=Reporte(f"Días de {persona.nombre} con {nutriente.name} sobre {umbral:g}",["Fecha",nutriente.name])
         buscar=self.controlador_alimento.buscar_alimento
@@ -72,10 +72,10 @@ class ControladorReporte:
         return reporte
 
     def reporte_por_categoria(self,id,desde,hasta):
-        """Agrupación: gramos y calorías consumidos por categoría de alimento."""
+        """gramos y calorías por categoría"""
         persona=self._persona(id)
-        gramos={}     #categoria -> gramos consumidos
-        calorias={}   #categoria -> calorías consumidas
+        gramos={}     #gramos por categoría
+        calorias={}   #calorías por categoría
         for c in persona.obtener_consumos(desde,hasta):
             alimento=self.controlador_alimento.buscar_alimento(c.id_alimento)
             categoria=alimento.categoria
@@ -95,7 +95,7 @@ class ControladorReporte:
         return reporte
 
     def reporte_promedio(self,id,desde,hasta):
-        """Valor calculado: promedio diario de cada nutriente en los días con consumos."""
+        """promedio diario de cada nutriente"""
         persona=self._persona(id)
         promedio,dias=self._promedio(persona,desde,hasta)
         reporte=Reporte(f"Promedio diario de {persona.nombre} ({dias} días con consumos)",["Nutriente","Promedio diario"])
@@ -110,7 +110,7 @@ class ControladorReporte:
         return reporte
 
     def reporte_cumplimiento(self,desde,hasta):
-        """Combinado: objetivos de todas las personas, si se cumplen y su porcentaje."""
+        """objetivos de todos y si se cumplen"""
         reporte=Reporte(f"Cumplimiento de objetivos {self._periodo(desde,hasta)}",["Persona","Objetivo","Cumple","Cumplimiento %"])
         buscar=self.controlador_alimento.buscar_alimento
         for persona in self.controlador_persona.listar_personas():
@@ -124,7 +124,7 @@ class ControladorReporte:
         return reporte
 
     def reporte_imc(self,id,desde,hasta):
-        """Evolución del peso y del IMC, con el rango clínico de cada registro."""
+        """peso e IMC en el tiempo"""
         persona=self._persona(id)
         reporte=Reporte(f"Evolución de peso e IMC de {persona.nombre} {self._periodo(desde,hasta)}",
                         ["Fecha","Peso kg","IMC","Rango"])
@@ -146,7 +146,7 @@ class ControladorReporte:
         return reporte
 
     def reporte_macronutrientes(self,id,desde,hasta):
-        """Calorías reales de proteínas, carbohidratos y grasas frente a la meta según el peso."""
+        """proteínas, carbohidratos y grasas contra la meta"""
         persona=self._persona(id)
         peso=persona.get_peso_actual_kg()
         promedio,dias=self._promedio(persona,desde,hasta)
@@ -179,7 +179,7 @@ class ControladorReporte:
         return reporte
 
     def _altos_en_proteina(self,persona,desde,hasta):
-        """Hasta tres alimentos ya consumidos con 10 g o más de proteína por 100 g."""
+        """hasta 3 alimentos ya comidos con bastante proteína"""
         alimentos={}
         for c in persona.obtener_consumos(desde,hasta):
             alimento=self.controlador_alimento.buscar_alimento(c.id_alimento)

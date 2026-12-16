@@ -20,19 +20,19 @@ class Objetivo:
         self.validar_fecha_fin(self.fecha_fin,self.validar_fecha_inicio(self.fecha_inicio))
 
     def validar_para(self,persona):
-        """Validación con los datos de la persona; por defecto, la misma de siempre."""
+        """por defecto es la validación normal"""
         self.validar()
 
     def esta_vigente(self,fecha):return self.fecha_inicio<=fecha<=self.fecha_fin
 
-    #buscar_alimento es una función id_alimento -> Alimento que entrega el controlador
+    #buscar_alimento la pasa el controlador
     def evaluar(self,persona,desde,hasta,buscar_alimento):
         raise NotImplementedError
     def calcular_cumplimiento(self,persona,desde,hasta,buscar_alimento):
         raise NotImplementedError
 
     def generar_reglas(self,persona):
-        """Reglas de alerta propias de la persona para alcanzar el objetivo."""
+        """reglas para cumplir el objetivo"""
         raise NotImplementedError
 
     def _regla(self,persona,texto,tipo,nutriente,limite,gravedad):

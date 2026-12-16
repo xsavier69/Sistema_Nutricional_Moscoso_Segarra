@@ -254,7 +254,7 @@ class Ui_frmConsumo(object):
         item = self.tblConsumos.horizontalHeaderItem(3)
         item.setText(_translate("frmConsumo", "Alimento"))
         item = self.tblConsumos.horizontalHeaderItem(4)
-        item.setText(_translate("frmConsumo", "Gramos"))
+        item.setText(_translate("frmConsumo", "Cantidad"))
         item = self.tblConsumos.horizontalHeaderItem(5)
         item.setText(_translate("frmConsumo", "Calorías"))
         self.btnGuardar.setText(_translate("frmConsumo", "Guardar"))
