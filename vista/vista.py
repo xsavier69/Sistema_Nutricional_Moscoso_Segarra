@@ -33,12 +33,15 @@ class Vista(BotonesConEnter,QtWidgets.QWidget):
         #para que se lean los encabezados
         for tabla in self.findChildren(QtWidgets.QTableWidget):
             tabla.setTabKeyNavigation(False)   #que Tab salga de la tabla
+            tabla.installEventFilter(self)     #para reajustar al cambiar de tamaño
             for columna in range(tabla.columnCount()-1):
                 tabla.setColumnWidth(columna,max(tabla.columnWidth(columna),tabla.horizontalHeader().sectionSizeHint(columna)))
 
     def eventFilter(self,caja,evento):
+        if isinstance(caja,QtWidgets.QTableWidget):
+            if evento.type()==QtCore.QEvent.Type.Resize and caja.rowCount():self._ajustar_tabla(caja)
         #punto o coma para los decimales
-        if evento.type()==QtCore.QEvent.Type.KeyPress and evento.text() in (".",","):
+        elif evento.type()==QtCore.QEvent.Type.KeyPress and evento.text() in (".",","):
             caja.lineEdit().insert(caja.locale().decimalPoint())
             return True
         return super().eventFilter(caja,evento)
@@ -72,11 +75,6 @@ class Vista(BotonesConEnter,QtWidgets.QWidget):
     def _exigir_seleccion(self,elegido):
         if not elegido:raise NutricionError("Primero elija un registro de la tabla.")
 
-    def _llenar_combo(self,combo,pares):
-        combo.clear()
-        combo.addItem("Seleccione...",None)
-        for texto,dato in pares:combo.addItem(texto,dato)
-
     def _dato_elegido(self,combo,campo):
         if combo.currentData() is None:
             self._enfocar(combo)
@@ -84,7 +82,9 @@ class Vista(BotonesConEnter,QtWidgets.QWidget):
         return combo.currentData()
 
     def _llenar_nombres(self,combo,objetos):
-        self._llenar_combo(combo,map(lambda o:(o.nombre,o.id),objetos))
+        combo.clear()
+        combo.addItem("Seleccione...",None)
+        for o in objetos:combo.addItem(o.nombre,o.id)
 
     def _poner_unidad(self,combo,caja):
         #bebidas en ml, 1 ml cuenta como 1 g
@@ -126,15 +126,23 @@ class Vista(BotonesConEnter,QtWidgets.QWidget):
             for columna,valor in enumerate(fila[:tabla.columnCount()]):
                 if isinstance(valor,date):valor=texto_fecha(valor)
                 tabla.setItem(numero,columna,QtWidgets.QTableWidgetItem(str(valor)))
-        encabezado=tabla.horizontalHeader()
-        encabezado.setStretchLastSection(not tabla.rowCount())
-        if not tabla.rowCount():return   #vacía queda como en el diseño
-        #cada columna al ancho de su texto, si no caben se desplaza
-        tabla.setWordWrap(False)
+        if not tabla.rowCount():   #vacía queda como en el diseño
+            tabla.horizontalHeader().setStretchLastSection(True)
+            return
+        self._ajustar_tabla(tabla)
+
+    def _ajustar_tabla(self,tabla):
+        #las columnas cortas quedan completas y las largas se parten en varias líneas
+        tabla.setWordWrap(True)
+        tabla.horizontalHeader().setStretchLastSection(False)
         tabla.resizeColumnsToContents()
-        ultima=tabla.columnCount()-1
-        libre=tabla.viewport().width()-sum(map(tabla.columnWidth,range(ultima)))
-        if libre>tabla.columnWidth(ultima):tabla.setColumnWidth(ultima,libre)
+        libre=tabla.width()-2*tabla.frameWidth()-tabla.verticalScrollBar().sizeHint().width()
+        orden=sorted(range(tabla.columnCount()),key=tabla.columnWidth)
+        for puesto,columna in enumerate(orden):
+            ancho=min(tabla.columnWidth(columna),libre//(len(orden)-puesto))
+            tabla.setColumnWidth(columna,ancho)
+            libre-=ancho
+        tabla.horizontalHeader().setStretchLastSection(True)
         tabla.resizeRowsToContents()
 
     def _celda_elegida(self,tabla):

@@ -23,6 +23,9 @@ class Receta(Alimento):
         self._ingredientes[clave]=self._ingredientes.get(clave,0)+gramos
         self._aportes[clave]=self._aportes.get(clave,InformacionNutricional()).sumar(aporte)
 
+    def actualizar_ingrediente(self,alimento):
+        self._aportes[alimento.id]=alimento.calcular_nutrientes(self._ingredientes[alimento.id])
+
     def calcular_peso_total(self):return sum(self._ingredientes.values())
 
     def obtener_info_por_100g(self):

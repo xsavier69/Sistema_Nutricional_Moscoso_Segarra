@@ -144,6 +144,8 @@ class VistaPrincipal:
             pregunta=f"{error.obtener_mensaje()}\n¿Restaurar el respaldo?"
             if QtWidgets.QMessageBox.question(self.ventana,Vista.TITULO+" Datos dañados",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes:
                 self.restaurar_respaldo()
+            if self.principal.error_carga:
+                QtWidgets.QMessageBox.warning(self.ventana,Vista.TITULO+" Aviso","Para no borrar los archivos, lo que haga ahora no se guardará.")
         self.aplicacion.exec()
 
     def _informar_fallo(self,tipo,error,traza):

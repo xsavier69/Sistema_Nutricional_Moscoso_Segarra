@@ -21,23 +21,12 @@ class InformacionNutricional:
 
     def obtener(self,nutriente):return getattr(self,nutriente.value)
 
+    #TipoNutriente va en el mismo orden que el constructor
     def sumar(self,otra):
-        return InformacionNutricional(self.calorias+otra.calorias,
-            self.proteinas+otra.proteinas,
-            self.carbohidratos+otra.carbohidratos,
-            self.grasas+otra.grasas,
-            self.azucares+otra.azucares,
-            self.fibra+otra.fibra,
-            self.sodio_mg+otra.sodio_mg)
+        return InformacionNutricional(*map(lambda n:self.obtener(n)+otra.obtener(n),TipoNutriente))
 
     def escalar(self,factor):
-        return InformacionNutricional(self.calorias*factor,
-            self.proteinas*factor,
-            self.carbohidratos*factor,
-            self.grasas*factor,
-            self.azucares*factor,
-            self.fibra*factor,
-            self.sodio_mg*factor)
+        return InformacionNutricional(*map(lambda n:self.obtener(n)*factor,TipoNutriente))
 
     def __str__(self):
         return (f"{self.calorias:.1f} kcal | proteínas {self.proteinas:.1f} g | carbohidratos {self.carbohidratos:.1f} g | "

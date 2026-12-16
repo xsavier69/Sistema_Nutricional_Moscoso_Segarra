@@ -3,11 +3,10 @@ from modelo.conversiones import siguiente_id
 
 class Repositorio:
     """guarda cualquier tipo de objeto, cada uno bajo su clave"""
-    def __init__(self,tipo,elementos=(),clave=lambda e:e.id):
+    def __init__(self,tipo,elementos=None,clave=lambda e:e.id):
         self.tipo=tipo     #nombre para los mensajes de error
         self.clave=clave   #por defecto se usa el id
-        self._elementos={}
-        for elemento in elementos:self.guardar(elemento)
+        self._elementos={} if elementos is None else elementos   #ya llega como diccionario
 
     #si la clave ya existe lo reemplaza
     def guardar(self,elemento):self._elementos[self.clave(elemento)]=elemento
@@ -24,5 +23,6 @@ class Repositorio:
         self.buscar(clave)
         del self._elementos[clave]
 
+    def todos(self):return dict(self._elementos)
     def listar(self):return list(self._elementos.values())
     def filtrar(self,condicion):return list(filter(condicion,self._elementos.values()))

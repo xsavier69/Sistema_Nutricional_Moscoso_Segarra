@@ -100,20 +100,20 @@ class ObjetivoPeso(Objetivo):
         mantenimiento=persona.calcular_calorias_diarias()
         basal=persona.calcular_metabolismo_basal()
         proteina=self.PROTEINA_POR_KG[self.tipo]*persona.get_peso_actual_kg()
-        reglas=[self._regla(persona,"proteína mínima",TipoRegla.LIMITE_MINIMO,TipoNutriente.PROTEINAS,proteina,2)]
+        reglas=[self._regla(persona,"mínimo proteína",TipoRegla.LIMITE_MINIMO,TipoNutriente.PROTEINAS,proteina,2)]
         match self.tipo:
             case TipoObjetivoPeso.PERDER_PESO:
                 #nunca menos que el basal
-                reglas.append(self._regla(persona,"calorías máximas (déficit)",TipoRegla.LIMITE_MAXIMO,TipoNutriente.CALORIAS,
+                reglas.append(self._regla(persona,"máximo calorías",TipoRegla.LIMITE_MAXIMO,TipoNutriente.CALORIAS,
                                           max(mantenimiento-self.DEFICIT_KCAL,basal),3))
-                reglas.append(self._regla(persona,"calorías mínimas (metabolismo basal)",TipoRegla.LIMITE_MINIMO,TipoNutriente.CALORIAS,basal,4))
+                reglas.append(self._regla(persona,"mínimo calorías",TipoRegla.LIMITE_MINIMO,TipoNutriente.CALORIAS,basal,4))
             case TipoObjetivoPeso.GANAR_MASA_MUSCULAR:
-                reglas.append(self._regla(persona,"calorías mínimas (superávit)",TipoRegla.LIMITE_MINIMO,TipoNutriente.CALORIAS,
+                reglas.append(self._regla(persona,"mínimo calorías",TipoRegla.LIMITE_MINIMO,TipoNutriente.CALORIAS,
                                           mantenimiento+self.SUPERAVIT_KCAL,3))
-                reglas.append(self._regla(persona,"calorías máximas (superávit)",TipoRegla.LIMITE_MAXIMO,TipoNutriente.CALORIAS,
+                reglas.append(self._regla(persona,"máximo calorías",TipoRegla.LIMITE_MAXIMO,TipoNutriente.CALORIAS,
                                           mantenimiento+self.SUPERAVIT_MAXIMO_KCAL,2))
             case _:
-                reglas.append(self._regla(persona,"balance calórico",TipoRegla.BALANCE_CALORICO,None,self.MARGEN_KCAL,2))
+                reglas.append(self._regla(persona,"balance",TipoRegla.BALANCE_CALORICO,None,self.MARGEN_KCAL,2))
         return reglas
 
     def __str__(self):

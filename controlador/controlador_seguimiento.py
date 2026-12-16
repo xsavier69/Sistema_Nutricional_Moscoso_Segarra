@@ -42,8 +42,15 @@ class ControladorSeguimiento:
         buscar=self.controlador_alimento.buscar_alimento
         reglas=self.repositorio.filtrar(lambda r:r.aplica_a(persona,fecha))
         alertas=list(filter(None,map(lambda r:r.evaluar(persona,fecha,buscar),reglas)))
+        persona.eliminar_alertas(fecha)   #lo de esa fecha se reemplaza por lo actual
         for alerta in alertas:persona.agregar_alerta(alerta)
         return alertas
+
+    def obtener_historial_alertas(self,id):
+        persona=self.controlador_persona.buscar_persona(id)
+        #se vuelve a comprobar cada fecha, por si se corrigió un consumo
+        for fecha in set(map(lambda a:a.fecha,persona.get_alertas())):self.detectar_alertas(id,fecha)
+        return persona.get_alertas()
 
     def agregar_regla(self,regla):
         regla.validar()
@@ -52,8 +59,16 @@ class ControladorSeguimiento:
         self.repositorio.guardar(regla)
 
     def eliminar_regla(self,nombre):
+        self.repositorio.eliminar(self.repositorio.clave(self.buscar_regla(nombre)))
+
+    def buscar_regla(self,nombre):
         reglas=self.repositorio.filtrar(lambda r:r.nombre==nombre)
         if not reglas:raise EntidadNoEncontradaError("regla",nombre)
-        self.repositorio.eliminar(self.repositorio.clave(reglas[0]))
+        return reglas[0]
 
+    def calcular_cumplimiento(self,id,objetivo,desde,hasta):
+        persona=self.controlador_persona.buscar_persona(id)
+        return objetivo.calcular_cumplimiento(persona,desde,hasta,self.controlador_alimento.buscar_alimento)
+
+    def obtener_todos(self):return self.repositorio.todos()
     def listar_reglas(self):return self.repositorio.listar()

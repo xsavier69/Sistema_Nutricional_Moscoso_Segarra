@@ -52,9 +52,9 @@ class ObjetivoNutricional(Objetivo):
         nombre=self.nutriente.name.lower()
         reglas=[]
         if self.valor_maximo>0:
-            reglas.append(self._regla(persona,f"máximo de {nombre}",TipoRegla.LIMITE_MAXIMO,self.nutriente,self.valor_maximo,2))
+            reglas.append(self._regla(persona,f"máximo {nombre}",TipoRegla.LIMITE_MAXIMO,self.nutriente,self.valor_maximo,2))
         if self.valor_minimo>0:
-            reglas.append(self._regla(persona,f"mínimo de {nombre}",TipoRegla.LIMITE_MINIMO,self.nutriente,self.valor_minimo,2))
+            reglas.append(self._regla(persona,f"mínimo {nombre}",TipoRegla.LIMITE_MINIMO,self.nutriente,self.valor_minimo,2))
         return reglas
 
     def __str__(self):

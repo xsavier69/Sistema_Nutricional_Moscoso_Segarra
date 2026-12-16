@@ -36,13 +36,8 @@ class Objetivo:
         raise NotImplementedError
 
     def _regla(self,persona,texto,tipo,nutriente,limite,gravedad):
-        return ReglaDeAlerta(f"{persona.nombre} - objetivo {self.id}: {texto}",tipo,nutriente,round(limite),gravedad,
+        return ReglaDeAlerta(f"{persona.nombre.split()[0]}: {texto} {self.id}",tipo,nutriente,round(limite),gravedad,
                              persona.id,self.id)
-
-    def generar_mensaje(self,persona,buscar_alimento):
-        hasta=min(self.fecha_fin,date.today())
-        porcentaje=self.calcular_cumplimiento(persona,self.fecha_inicio,hasta,buscar_alimento)
-        return f"{persona.nombre}: {self} | cumplimiento {porcentaje:.0f}%"
 
     def __str__(self):
         return f"[{self.id}] del {texto_fecha(self.fecha_inicio)} al {texto_fecha(self.fecha_fin)}"

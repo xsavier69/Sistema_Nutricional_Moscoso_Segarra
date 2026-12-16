@@ -1,11 +1,15 @@
+import os
 from datetime import date
 from functools import reduce
+from excepciones.dato_invalido_error import DatoInvalidoError
 from modelo.enumeraciones import TipoNutriente,CategoriaAlimento
 from modelo.informacion_nutricional import InformacionNutricional
 from modelo.reporte import Reporte
 from modelo.conversiones import texto_fecha
+from persistencia.serializador import Serializador
 
 class ControladorReporte:
+    CARPETA_REPORTES="reportes"
     MARGEN_CALORIAS=0.1        #hasta 10 % arriba o abajo está bien
     MAXIMO_SODIO_MG=2300
     MAXIMO_AZUCARES_G=50
@@ -20,6 +24,19 @@ class ControladorReporte:
         self.controlador_persona=controlador_persona
         self.controlador_alimento=controlador_alimento
         self.controlador_seguimiento=controlador_seguimiento
+
+    def ruta_exportacion(self,nombre):
+        nombre=nombre.strip()
+        #sin símbolos raros para que quede en la carpeta de reportes
+        if not nombre or not all(map(lambda c:c.isalnum() or c in " _-",nombre)):
+            raise DatoInvalidoError("nombre del archivo",nombre)
+        return os.path.join(self.CARPETA_REPORTES,nombre+".dat")
+
+    def existe_reporte(self,ruta):return os.path.exists(ruta)
+
+    def exportar(self,reporte,ruta):
+        Serializador().escribir_texto(str(reporte),ruta)   #se abre con el bloc de notas
+        return os.path.abspath(ruta)
 
     def _persona(self,id):return self.controlador_persona.buscar_persona(id)
     def _periodo(self,desde,hasta):return f"del {texto_fecha(desde)} al {texto_fecha(hasta)}"

@@ -1,4 +1,3 @@
-import os
 from datetime import date,timedelta
 from PyQt6 import QtCore,QtWidgets
 from matplotlib.figure import Figure
@@ -95,9 +94,8 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
 
     def _fila(self,par):
         objetivo,cumple=par
-        persona=self.principal.controlador_persona.buscar_persona(self.cmbPersona.currentData())
-        porcentaje=objetivo.calcular_cumplimiento(persona,self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate(),
-                                                  self.principal.controlador_alimento.buscar_alimento)
+        porcentaje=self.principal.controlador_seguimiento.calcular_cumplimiento(
+            self.cmbPersona.currentData(),objetivo,self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate())
         descripcion=str(objetivo).split(" ",5)[5]   #quita id y fechas, ya tienen columna
         return [objetivo.id,descripcion,f"{texto_fecha(objetivo.fecha_inicio)} a {texto_fecha(objetivo.fecha_fin)}",
                 "Sí" if cumple else "No",f"{porcentaje:.0f}"]
@@ -109,6 +107,7 @@ class VistaAlerta(Vista,Ui_frmAlerta):
     def __init__(self,ventana):
         super().__init__(ventana)
         self._conectar(self.btnDetectar,self.detectar)
+        self._conectar(self.btnHistorial,self.ver_historial)
 
     def mostrar(self):self._llenar_personas(self.cmbPersona)
 
@@ -119,6 +118,12 @@ class VistaAlerta(Vista,Ui_frmAlerta):
         alertas=cs.detectar_alertas(id,self.dtFecha.date().toPyDate())
         self.mostrar_alertas(alertas)
         if not alertas:self.mostrar_mensaje("No hay alertas en esa fecha.")
+
+    def ver_historial(self):
+        id=self._dato_elegido(self.cmbPersona,"persona")
+        alertas=self.principal.controlador_seguimiento.obtener_historial_alertas(id)
+        self.mostrar_alertas(alertas)
+        if not alertas:self.mostrar_mensaje("Todavía no hay alertas guardadas.")
 
     def mostrar_alertas(self,alertas):
         self._llenar_tabla(self.tblAlertas,map(lambda a:[a.fecha,a.gravedad,a.origen,a.mensaje],alertas))
@@ -158,13 +163,12 @@ class VistaRegla(Vista,Ui_frmRegla):
     def cargar_seleccion(self):
         elegido=self._celda_elegida(self.tblReglas)
         if elegido is None:return
-        for regla in self.principal.controlador_seguimiento.listar_reglas():
-            if regla.nombre==elegido:
-                self.txtNombre.setText(regla.nombre)
-                self.cmbTipoRegla.setCurrentText(regla.tipo.name)
-                if regla.nutriente:self.cmbNutriente.setCurrentText(regla.nutriente.name)
-                self.dspnLimite.setValue(regla.limite)
-                self.spnGravedad.setValue(regla.gravedad)
+        regla=self.principal.controlador_seguimiento.buscar_regla(elegido)
+        self.txtNombre.setText(regla.nombre)
+        self.cmbTipoRegla.setCurrentText(regla.tipo.name)
+        if regla.nutriente:self.cmbNutriente.setCurrentText(regla.nutriente.name)
+        self.dspnLimite.setValue(regla.limite)
+        self.spnGravedad.setValue(regla.gravedad)
 
     def pedir_datos_regla(self):
         r=ReglaDeAlerta()
@@ -186,7 +190,6 @@ class VistaRegla(Vista,Ui_frmRegla):
 
 
 class VistaReporte(Vista,Ui_frmReporte):
-    CARPETA_REPORTES="reportes"
     OPCION_CUMPLIMIENTO=32   #número del reporte de todos en Rol
     #campos que usa cada reporte
     CAMPOS={"Historial de consumos":("cmbPersona","dtDesde","dtHasta","cmbTipoComida"),
@@ -287,14 +290,10 @@ class VistaReporte(Vista,Ui_frmReporte):
         if not self.reporte:raise NutricionError("Primero genere un reporte.")
         nombre,aceptado=QtWidgets.QInputDialog.getText(self,self.TITULO+" Exportar","Nombre del archivo (sin extensión):")
         if not aceptado:return
-        nombre=nombre.strip()
-        #sin símbolos raros para que quede en la carpeta de reportes
-        if not nombre or not all(map(lambda c:c.isalnum() or c in " _-",nombre)):
-            raise DatoInvalidoError("nombre del archivo",nombre)
-        ruta=os.path.join(self.CARPETA_REPORTES,nombre+".dat")
-        if os.path.exists(ruta) and not self._confirmar(f"Ya existe {ruta}. ¿Reemplazarlo?"):return
-        self.reporte.exportar_dat(ruta)
-        self.mostrar_mensaje(f"Reporte exportado a {os.path.abspath(ruta)}\nSe abre con el Bloc de notas.")
+        cr=self.principal.controlador_reporte
+        ruta=cr.ruta_exportacion(nombre)
+        if cr.existe_reporte(ruta) and not self._confirmar(f"Ya existe {ruta}. ¿Reemplazarlo?"):return
+        self.mostrar_mensaje(f"Reporte exportado a {cr.exportar(self.reporte,ruta)}\nSe abre con el Bloc de notas.")
 
 
 class VistaGrafico(QtWidgets.QDialog,Ui_frmGrafico):

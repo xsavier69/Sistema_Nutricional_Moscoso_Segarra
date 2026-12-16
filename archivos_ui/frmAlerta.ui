@@ -122,6 +122,16 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QPushButton" name="btnHistorial">
+        <property name="text">
+         <string>Ver historial</string>
+        </property>
+        <property name="toolTip">
+         <string>Ver las alertas guardadas de la persona</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

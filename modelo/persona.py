@@ -1,6 +1,7 @@
 from datetime import date
 from functools import reduce
 from excepciones.dato_invalido_error import DatoInvalidoError
+from excepciones.entidad_no_encontrada_error import EntidadNoEncontradaError
 from modelo.conversiones import a_texto,a_numero,a_fecha,a_opcion
 from modelo.enumeraciones import NivelActividad,Rol
 from modelo.informacion_nutricional import InformacionNutricional
@@ -99,9 +100,21 @@ class Persona:
         self._objetivos=anterior._objetivos
         self._alertas=anterior._alertas
 
-    def agregar_consumo(self,consumo):self._consumos.append(consumo)
+    def agregar_consumo(self,consumo):
+        self._consumos.append(consumo)
+        self.numerar_consumos()
     def eliminar_consumo(self,id_consumo):
         self._consumos=list(filter(lambda c:c.id!=id_consumo,self._consumos))
+        self.numerar_consumos()
+    def numerar_consumos(self):
+        #van del 1 en adelante según la fecha, sin saltos
+        self._consumos.sort(key=lambda c:c.fecha)
+        for numero,consumo in enumerate(self._consumos,1):consumo.id=numero
+
+    def buscar_consumo(self,id_consumo):
+        for consumo in self._consumos:
+            if consumo.id==id_consumo:return consumo
+        raise EntidadNoEncontradaError("consumo",id_consumo)
 
     def obtener_consumos(self,desde,hasta):
         return sorted(filter(lambda c:desde<=c.fecha<=hasta,self._consumos),key=lambda c:c.fecha)
@@ -116,9 +129,9 @@ class Persona:
     def agregar_objetivo(self,objetivo):self._objetivos.append(objetivo)
     def eliminar_objetivo(self,id_objetivo):
         self._objetivos=list(filter(lambda o:o.id!=id_objetivo,self._objetivos))
-    def obtener_objetivos_activos(self):
-        return list(filter(lambda o:o.esta_vigente(date.today()),self._objetivos))
-
+    def get_alertas(self):return sorted(self._alertas,key=lambda a:a.fecha)
+    def eliminar_alertas(self,fecha):
+        self._alertas=list(filter(lambda a:a.fecha!=fecha,self._alertas))
     def agregar_alerta(self,alerta):
         #para no repetir alertas
         if str(alerta) not in map(str,self._alertas):self._alertas.append(alerta)

@@ -103,11 +103,7 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
         self._terminar("Persona modificada.")
 
     def eliminar(self):
-        self._eliminar(self.id_elegido,"¿Eliminar la persona seleccionada?",self._borrar,"Persona eliminada.")
-
-    def _borrar(self,id):
-        self.principal.controlador_persona.eliminar_persona(id)
-        self.principal.controlador_seguimiento.eliminar_reglas_de(id)
+        self._eliminar(self.id_elegido,"¿Eliminar la persona seleccionada?",self.principal.eliminar_persona,"Persona eliminada.")
 
     def refrescar(self):
         #si es la propia cuenta toca iniciar sesión otra vez

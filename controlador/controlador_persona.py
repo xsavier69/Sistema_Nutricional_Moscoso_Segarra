@@ -38,6 +38,7 @@ class ControladorPersona:
     def buscar_persona(self,id):
         return self.repositorio.buscar(id)
 
+    def obtener_todos(self):return self.repositorio.todos()
     def listar_personas(self):return self.repositorio.listar()
 
     def registrar_peso(self,id,fecha,peso_kg):

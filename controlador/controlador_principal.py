@@ -1,5 +1,6 @@
 from excepciones.nutricion_error import NutricionError
 from excepciones.persistencia_error import PersistenciaError
+from excepciones.entidad_no_encontrada_error import EntidadNoEncontradaError
 from persistencia.gestor_archivos import GestorArchivos
 from modelo.repositorio import Repositorio
 from controlador.controlador_persona import ControladorPersona
@@ -14,7 +15,7 @@ class ControladorPrincipal:
         self.gestor_archivos=GestorArchivos(carpeta_datos)
         self.error_carga=None
         self._persona_activa=None
-        self._crear_controladores([],[],[])
+        self._crear_controladores({},{},{})
 
     def _crear_controladores(self,personas,alimentos,reglas):
         #un repositorio por cada tipo de dato, las reglas no tienen id
@@ -26,17 +27,15 @@ class ControladorPrincipal:
 
     def _cargar_datos(self):
         g=self.gestor_archivos
-        self._crear_controladores(g.cargar_personas(),g.cargar_alimentos(),g.cargar_reglas())
+        self._crear_controladores(g.cargar(g.PERSONAS),g.cargar(g.ALIMENTOS),g.cargar(g.REGLAS))
         self.error_carga=None
         self._persona_activa=None
 
     def get_persona_activa(self):
         #al modificar cambia el objeto, por eso se busca otra vez
         if self._persona_activa is None:return None
-        id=self._persona_activa.id
-        self._persona_activa=None
-        for persona in self.controlador_persona.listar_personas():
-            if persona.id==id:self._persona_activa=persona
+        try:self._persona_activa=self.controlador_persona.buscar_persona(self._persona_activa.id)
+        except EntidadNoEncontradaError:self._persona_activa=None
         return self._persona_activa
 
     def iniciar_sesion(self,nombre_usuario,clave):
@@ -47,6 +46,11 @@ class ControladorPrincipal:
         raise NutricionError("Usuario o clave incorrectos.")
 
     def cerrar_sesion(self):self._persona_activa=None
+
+    def eliminar_persona(self,id):
+        #sus reglas se van con ella
+        self.controlador_persona.eliminar_persona(id)
+        self.controlador_seguimiento.eliminar_reglas_de(id)
 
     def restaurar_respaldo(self):
         self.gestor_archivos.restaurar_respaldo()
@@ -60,11 +64,10 @@ class ControladorPrincipal:
         finally:self.guardar_todo()
 
     def guardar_todo(self):
+        #si no se pudo cargar no se guarda, para no borrar lo que hay en disco
+        if self.error_carga:return
         g=self.gestor_archivos
-        #no pisar el respaldo bueno
-        if self.error_carga is None:g.crear_respaldo()
-        g.guardar_personas(self.controlador_persona.listar_personas())
-        g.guardar_alimentos(self.controlador_alimento.listar_alimentos())
-        g.guardar_reglas(self.controlador_seguimiento.listar_reglas())
-
-    def cerrar(self):self.guardar_todo()
+        g.crear_respaldo()
+        g.guardar(g.PERSONAS,self.controlador_persona.obtener_todos())
+        g.guardar(g.ALIMENTOS,self.controlador_alimento.obtener_todos())
+        g.guardar(g.REGLAS,self.controlador_seguimiento.obtener_todos())

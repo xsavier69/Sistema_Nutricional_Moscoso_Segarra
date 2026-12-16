@@ -1,5 +1,4 @@
 from excepciones.dato_invalido_error import DatoInvalidoError
-from persistencia.serializador import Serializador
 
 class Reporte:
     def __init__(self,titulo,encabezados):
@@ -13,8 +12,6 @@ class Reporte:
     def agregar_fila(self,valores):
         if len(valores)!=len(self.encabezados):raise DatoInvalidoError("fila",str(valores))
         self._filas.append(list(map(str,valores)))
-
-    def exportar_dat(self,ruta):Serializador().escribir_texto(str(self),ruta)   #se abre con el bloc de notas
 
     def __str__(self):
         texto=self.titulo+"\n"+" | ".join(self.encabezados)
