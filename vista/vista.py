@@ -7,12 +7,13 @@ from modelo.enumeraciones import Rol
 
 class Vista(QtWidgets.QWidget):
     """Base de las pantallas. Se muestran dentro de una ventana (la que tiene el menú)."""
+    TITULO="::NUTRIPLAN::"   #encabeza el título de los avisos
     ANCHO_MAXIMO_COLUMNA=320   #más ancho, el texto se parte en varias líneas
 
     def __init__(self,ventana):
         super().__init__()
-        self._ventana=ventana
-        self._principal=ventana.principal
+        self.ventana=ventana
+        self.principal=ventana.principal
         self.setupUi(self)
 
         for caja in self.findChildren(QtWidgets.QDoubleSpinBox):caja.installEventFilter(self)
@@ -33,10 +34,10 @@ class Vista(QtWidgets.QWidget):
 
     def mostrar(self):raise NotImplementedError
 
-    def mostrar_mensaje(self,mensaje):QtWidgets.QMessageBox.information(self,"::NUTRIPLAN:: Aviso",mensaje)
-    def mostrar_error(self,error):QtWidgets.QMessageBox.warning(self,"::NUTRIPLAN:: Error",error.obtener_mensaje())
+    def mostrar_mensaje(self,mensaje):QtWidgets.QMessageBox.information(self,self.TITULO+" Aviso",mensaje)
+    def mostrar_error(self,error):QtWidgets.QMessageBox.warning(self,self.TITULO+" Error",error.obtener_mensaje())
     def _confirmar(self,pregunta):
-        return QtWidgets.QMessageBox.question(self,"::NUTRIPLAN:: Confirmar",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes
+        return QtWidgets.QMessageBox.question(self,self.TITULO+" Confirmar",pregunta)==QtWidgets.QMessageBox.StandardButton.Yes
 
     def _conectar(self,boton,accion):boton.clicked.connect(lambda:self._ejecutar(accion))
     def _ejecutar(self,accion):
@@ -71,10 +72,25 @@ class Vista(QtWidgets.QWidget):
             raise DatoInvalidoError(campo,combo.currentText())
         return combo.currentData()
 
+    def _llenar_nombres(self,combo,objetos):
+        self._llenar_combo(combo,map(lambda o:(o.nombre,o.id),objetos))
+
+    #después de un cambio: se avisa y la pantalla vuelve a cargar lo que muestra
+    def refrescar(self):raise NotImplementedError
+    def _terminar(self,mensaje):
+        self.mostrar_mensaje(mensaje)
+        self.refrescar()
+
+    def _eliminar(self,elegido,pregunta,accion,mensaje):
+        self._exigir_seleccion(elegido)
+        if self._confirmar(pregunta):
+            accion(elegido)
+            self._terminar(mensaje)
+
     def _llenar_personas(self,combo):
-        activa=self._principal.get_persona_activa()
+        activa=self.principal.get_persona_activa()
         personas=[activa]
-        if activa.get_rol()==Rol.ADMINISTRADOR:personas=self._principal.get_controlador_persona().listar_personas()
+        if activa.rol==Rol.ADMINISTRADOR:personas=self.principal.controlador_persona.listar_personas()
         else:
             #el usuario solo trabaja sobre sí mismo: el campo Persona no se muestra
             distribucion=combo.parentWidget().layout()
@@ -82,8 +98,8 @@ class Vista(QtWidgets.QWidget):
             else:
                 combo.hide()
                 self.lblPersona.hide()
-        self._llenar_combo(combo,map(lambda p:(p.get_nombre(),p.get_id()),personas))
-        combo.setCurrentIndex(combo.findData(activa.get_id()))
+        self._llenar_nombres(combo,personas)
+        combo.setCurrentIndex(combo.findData(activa.id))
 
     def _llenar_tabla(self,tabla,filas):
         tabla.setRowCount(0)
@@ -106,5 +122,5 @@ class Vista(QtWidgets.QWidget):
         return tabla.item(tabla.currentRow(),0).text()
 
     def closeEvent(self,evento):
-        self._ventana.volver()
+        self.ventana.volver()
         evento.accept()

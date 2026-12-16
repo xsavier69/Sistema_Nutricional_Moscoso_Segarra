@@ -21,11 +21,10 @@ class ObjetivoPeso(Objetivo):
 
     def __init__(self,id=0,fecha_inicio=None,fecha_fin=None,peso_meta_kg=0,tolerancia_kg=0,tipo=TipoObjetivoPeso.MANTENER_PESO):
         super().__init__(id,fecha_inicio,fecha_fin)
-        self._peso_meta_kg=peso_meta_kg
-        self._tolerancia_kg=tolerancia_kg
-        self._tipo=tipo
+        self.peso_meta_kg=peso_meta_kg
+        self.tolerancia_kg=tolerancia_kg
+        self.tipo=tipo
 
-    def get_tipo(self):return self._tipo
 
     def validar_tipo(self,valor):return a_opcion(valor,TipoObjetivoPeso,"meta")
     def validar_peso_meta_kg(self,valor):return a_numero(valor,"peso meta",estricto=True)
@@ -39,8 +38,8 @@ class ObjetivoPeso(Objetivo):
         meta=self.validar_peso_meta_kg(valor)
         peso=persona.get_peso_actual_kg()
         semanas=max(1,(fin-inicio).days/7)
-        minimo=self.IMC_MINIMO*(persona.get_altura_cm()/100)**2
-        maximo=self.IMC_MAXIMO*(persona.get_altura_cm()/100)**2
+        minimo=self.IMC_MINIMO*(persona.altura_cm/100)**2
+        maximo=self.IMC_MAXIMO*(persona.altura_cm/100)**2
         match tipo:
             case TipoObjetivoPeso.PERDER_PESO:
                 if meta>=peso:raise NutricionError(f"Para perder peso la meta debe ser menor que el peso actual ({peso:g} kg).")
@@ -64,13 +63,13 @@ class ObjetivoPeso(Objetivo):
 
     def validar(self):
         super().validar()
-        self.validar_tipo(self._tipo)
-        self.validar_peso_meta_kg(self._peso_meta_kg)
-        self.validar_tolerancia_kg(self._tolerancia_kg)
+        self.validar_tipo(self.tipo)
+        self.validar_peso_meta_kg(self.peso_meta_kg)
+        self.validar_tolerancia_kg(self.tolerancia_kg)
 
     def validar_para(self,persona):
         self.validar()
-        self.validar_meta_para(persona,self._peso_meta_kg,self._tipo,self._fecha_inicio,self._fecha_fin)
+        self.validar_meta_para(persona,self.peso_meta_kg,self.tipo,self.fecha_inicio,self.fecha_fin)
 
     def _pesos(self,persona,desde,hasta):
         #pesos registrados dentro del periodo, en orden de fecha
@@ -83,26 +82,26 @@ class ObjetivoPeso(Objetivo):
     def evaluar(self,persona,desde,hasta,buscar_alimento=None):
         pesos=self._pesos(persona,desde,hasta)
         if not pesos:return False
-        match self._tipo:
-            case TipoObjetivoPeso.PERDER_PESO:return pesos[-1]<=self._peso_meta_kg+self._tolerancia_kg
-            case TipoObjetivoPeso.GANAR_MASA_MUSCULAR:return pesos[-1]>=self._peso_meta_kg-self._tolerancia_kg
-            case _:return abs(pesos[-1]-self._peso_meta_kg)<=self._tolerancia_kg
+        match self.tipo:
+            case TipoObjetivoPeso.PERDER_PESO:return pesos[-1]<=self.peso_meta_kg+self.tolerancia_kg
+            case TipoObjetivoPeso.GANAR_MASA_MUSCULAR:return pesos[-1]>=self.peso_meta_kg-self.tolerancia_kg
+            case _:return abs(pesos[-1]-self.peso_meta_kg)<=self.tolerancia_kg
 
     def calcular_cumplimiento(self,persona,desde,hasta,buscar_alimento=None):
         """100 si el último peso está en la meta; si no, el avance desde el primer peso del periodo."""
         pesos=self._pesos(persona,desde,hasta)
         if not pesos:return 0.0
         if self.evaluar(persona,desde,hasta):return 100.0
-        inicial=abs(pesos[0]-self._peso_meta_kg)
-        return max(0.0,100*(1-abs(pesos[-1]-self._peso_meta_kg)/inicial)) if inicial else 0.0
+        inicial=abs(pesos[0]-self.peso_meta_kg)
+        return max(0.0,100*(1-abs(pesos[-1]-self.peso_meta_kg)/inicial)) if inicial else 0.0
 
     def generar_reglas(self,persona):
         """Reglas con las calorías de mantenimiento de la persona, subidas o bajadas según la meta."""
         mantenimiento=persona.calcular_calorias_diarias()
         basal=persona.calcular_metabolismo_basal()
-        proteina=self.PROTEINA_POR_KG[self._tipo]*persona.get_peso_actual_kg()
+        proteina=self.PROTEINA_POR_KG[self.tipo]*persona.get_peso_actual_kg()
         reglas=[self._regla(persona,"proteína mínima",TipoRegla.LIMITE_MINIMO,TipoNutriente.PROTEINAS,proteina,2)]
-        match self._tipo:
+        match self.tipo:
             case TipoObjetivoPeso.PERDER_PESO:
                 #el déficit nunca deja comer menos que el metabolismo basal
                 reglas.append(self._regla(persona,"calorías máximas (déficit)",TipoRegla.LIMITE_MAXIMO,TipoNutriente.CALORIAS,
@@ -118,5 +117,5 @@ class ObjetivoPeso(Objetivo):
         return reglas
 
     def __str__(self):
-        meta=self._tipo.name.replace("_"," ").lower()
-        return f"{super().__str__()} {meta}: {self._peso_meta_kg:g} kg (±{self._tolerancia_kg:g})"
+        meta=self.tipo.name.replace("_"," ").lower()
+        return f"{super().__str__()} {meta}: {self.peso_meta_kg:g} kg (±{self.tolerancia_kg:g})"

@@ -52,7 +52,7 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
     def _poner_peso_actual(self):
         #la meta de peso parte del peso actual de la persona
         if self.cmbPersona.currentData():
-            self.dspnPesoMeta.setValue(self._principal.get_controlador_persona().buscar_persona(self.cmbPersona.currentData()).get_peso_actual_kg())
+            self.dspnPesoMeta.setValue(self.principal.controlador_persona.buscar_persona(self.cmbPersona.currentData()).get_peso_actual_kg())
 
     def _cambiar_persona(self):
         self._poner_peso_actual()
@@ -60,7 +60,7 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
 
     def pedir_datos_objetivo(self):
         id=self._dato_elegido(self.cmbPersona,"persona")
-        persona=self._principal.get_controlador_persona().buscar_persona(id)
+        persona=self.principal.controlador_persona.buscar_persona(id)
         o=ObjetivoNutricional()
         inicio=self.dtFechaInicio.date().toPyDate()
         fin=self._validar_campo(self.dtFechaFin,lambda v:o.validar_fecha_fin(v,inicio),self.dtFechaFin.date().toPyDate())
@@ -75,31 +75,31 @@ class VistaObjetivo(Vista,Ui_frmObjetivo):
             meta=self._validar_campo(self.dspnPesoMeta,lambda v:p.validar_meta_para(persona,v,tipo,inicio,fin),self.dspnPesoMeta.value())
             tolerancia=self._validar_campo(self.dspnTolerancia,p.validar_tolerancia_kg,self.dspnTolerancia.value())
             objetivo=ObjetivoPeso(0,inicio,fin,meta,tolerancia,tipo)
-        self._principal.get_controlador_seguimiento().agregar_objetivo(id,objetivo)
-        self.mostrar_mensaje("Objetivo agregado. Se crearon sus reglas de alerta según los datos de la persona.")
-        self.evaluar()
+        self.principal.controlador_seguimiento.agregar_objetivo(id,objetivo)
+        self._terminar("Objetivo agregado. Se crearon sus reglas de alerta según los datos de la persona.")
 
     def eliminar(self):
         elegido=self._celda_elegida(self.tblObjetivos)
-        self._exigir_seleccion(elegido)
-        if not self._confirmar("¿Eliminar el objetivo seleccionado?"):return
-        self._principal.get_controlador_seguimiento().eliminar_objetivo(self.cmbPersona.currentData(),int(elegido))
-        self.mostrar_mensaje("Objetivo eliminado.")
-        self.evaluar()
+        self._eliminar(elegido,"¿Eliminar el objetivo seleccionado?",self._borrar,"Objetivo eliminado.")
+
+    def _borrar(self,elegido):
+        self.principal.controlador_seguimiento.eliminar_objetivo(self.cmbPersona.currentData(),int(elegido))
+
+    def refrescar(self):self.evaluar()
 
     def evaluar(self):
         id=self.cmbPersona.currentData()
         if not id:return self.mostrar_evaluacion({})
-        self.mostrar_evaluacion(self._principal.get_controlador_seguimiento().evaluar_objetivos(
+        self.mostrar_evaluacion(self.principal.controlador_seguimiento.evaluar_objetivos(
             id,self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate()))
 
     def _fila(self,par):
         objetivo,cumple=par
-        persona=self._principal.get_controlador_persona().buscar_persona(self.cmbPersona.currentData())
+        persona=self.principal.controlador_persona.buscar_persona(self.cmbPersona.currentData())
         porcentaje=objetivo.calcular_cumplimiento(persona,self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate(),
-                                                  self._principal.get_controlador_alimento().buscar_alimento)
+                                                  self.principal.controlador_alimento.buscar_alimento)
         descripcion=str(objetivo).split(" ",5)[5]   #sin el id ni las fechas, que tienen su columna
-        return [objetivo.get_id(),descripcion,f"{texto_fecha(objetivo.get_fecha_inicio())} a {texto_fecha(objetivo.get_fecha_fin())}",
+        return [objetivo.id,descripcion,f"{texto_fecha(objetivo.fecha_inicio)} a {texto_fecha(objetivo.fecha_fin)}",
                 "Sí" if cumple else "No",f"{porcentaje:.0f}"]
 
     def mostrar_evaluacion(self,resultados):self._llenar_tabla(self.tblObjetivos,map(self._fila,resultados.items()))
@@ -114,14 +114,14 @@ class VistaAlerta(Vista,Ui_frmAlerta):
 
     def detectar(self):
         id=self._dato_elegido(self.cmbPersona,"persona")
-        cs=self._principal.get_controlador_seguimiento()
+        cs=self.principal.controlador_seguimiento
         if not cs.listar_reglas():raise NutricionError("No hay reglas de alerta registradas; el administrador debe registrarlas.")
         alertas=cs.detectar_alertas(id,self.dtFecha.date().toPyDate())
         self.mostrar_alertas(alertas)
         if not alertas:self.mostrar_mensaje("No hay alertas en esa fecha.")
 
     def mostrar_alertas(self,alertas):
-        self._llenar_tabla(self.tblAlertas,map(lambda a:[a.get_fecha(),a.get_gravedad(),a.get_origen(),a.get_mensaje()],alertas))
+        self._llenar_tabla(self.tblAlertas,map(lambda a:[a.fecha,a.gravedad,a.origen,a.mensaje],alertas))
 
 
 class VistaRegla(Vista,Ui_frmRegla):
@@ -134,9 +134,9 @@ class VistaRegla(Vista,Ui_frmRegla):
         self.cmbTipoRegla.currentIndexChanged.connect(self._activar_nutriente)
 
     def mostrar(self):
-        reglas=self._principal.get_controlador_seguimiento().listar_reglas()
-        self._llenar_tabla(self.tblReglas,map(lambda r:[r.get_nombre(),r.get_tipo().name,
-                           r.get_nutriente().name if r.get_nutriente() else "-",f"{r.get_limite():g}",r.get_gravedad()],reglas))
+        reglas=self.principal.controlador_seguimiento.listar_reglas()
+        self._llenar_tabla(self.tblReglas,map(lambda r:[r.nombre,r.tipo.name,
+                           r.nutriente.name if r.nutriente else "-",f"{r.limite:g}",r.gravedad],reglas))
         self.limpiar()
 
     def limpiar(self):
@@ -158,13 +158,13 @@ class VistaRegla(Vista,Ui_frmRegla):
     def cargar_seleccion(self):
         elegido=self._celda_elegida(self.tblReglas)
         if elegido is None:return
-        for regla in self._principal.get_controlador_seguimiento().listar_reglas():
-            if regla.get_nombre()==elegido:
-                self.txtNombre.setText(regla.get_nombre())
-                self.cmbTipoRegla.setCurrentText(regla.get_tipo().name)
-                if regla.get_nutriente():self.cmbNutriente.setCurrentText(regla.get_nutriente().name)
-                self.dspnLimite.setValue(regla.get_limite())
-                self.spnGravedad.setValue(regla.get_gravedad())
+        for regla in self.principal.controlador_seguimiento.listar_reglas():
+            if regla.nombre==elegido:
+                self.txtNombre.setText(regla.nombre)
+                self.cmbTipoRegla.setCurrentText(regla.tipo.name)
+                if regla.nutriente:self.cmbNutriente.setCurrentText(regla.nutriente.name)
+                self.dspnLimite.setValue(regla.limite)
+                self.spnGravedad.setValue(regla.gravedad)
 
     def pedir_datos_regla(self):
         r=ReglaDeAlerta()
@@ -173,18 +173,16 @@ class VistaRegla(Vista,Ui_frmRegla):
         nutriente=None
         if r.usa_nutriente(tipo):
             nutriente=self._validar_campo(self.cmbNutriente,r.validar_nutriente,self.cmbNutriente.currentText())
-        self._principal.get_controlador_seguimiento().agregar_regla(
+        self.principal.controlador_seguimiento.agregar_regla(
             ReglaDeAlerta(nombre,tipo,nutriente,self.dspnLimite.value(),self.spnGravedad.value()))
-        self.mostrar_mensaje("Regla agregada.")
-        self.mostrar()
+        self._terminar("Regla agregada.")
 
     def eliminar(self):
         elegido=self._celda_elegida(self.tblReglas)
-        self._exigir_seleccion(elegido)
-        if not self._confirmar("¿Eliminar la regla seleccionada?"):return
-        self._principal.get_controlador_seguimiento().eliminar_regla(elegido)
-        self.mostrar_mensaje("Regla eliminada.")
-        self.mostrar()
+        self._eliminar(elegido,"¿Eliminar la regla seleccionada?",
+                       self.principal.controlador_seguimiento.eliminar_regla,"Regla eliminada.")
+
+    def refrescar(self):self.mostrar()
 
 
 class VistaReporte(Vista,Ui_frmReporte):
@@ -204,8 +202,8 @@ class VistaReporte(Vista,Ui_frmReporte):
 
     def __init__(self,ventana):
         super().__init__(ventana)
-        self._reporte=None
-        self._tipo=""   #tipo del reporte generado, para elegir su gráfico
+        self.reporte=None
+        self.tipo=""   #tipo del reporte generado, para elegir su gráfico
         self._conectar(self.btnGenerar,self.pedir_parametros)
         self._conectar(self.btnGraficar,self.graficar)
         self._conectar(self.btnExportar,self.exportar)
@@ -214,7 +212,7 @@ class VistaReporte(Vista,Ui_frmReporte):
 
     def mostrar(self):
         #el reporte de todas las personas no existe en la lista del usuario
-        if self.OPCION_CUMPLIMIENTO not in self._principal.get_persona_activa().get_rol().opciones_permitidas():
+        if self.OPCION_CUMPLIMIENTO not in self.principal.get_persona_activa().rol.opciones_permitidas():
             self.cmbTipoReporte.removeItem(self.cmbTipoReporte.findText("Cumplimiento de objetivos"))
         self._llenar_personas(self.cmbPersona)
         self.limpiar()
@@ -228,7 +226,7 @@ class VistaReporte(Vista,Ui_frmReporte):
             self.formLayoutParametros.labelForField(control).setEnabled(nombre in usados)
 
     def limpiar(self):
-        self._reporte=None
+        self.reporte=None
         self.cmbTipoReporte.setCurrentIndex(0)
         self.cmbTipoComida.setCurrentIndex(0)
         self.cmbNutriente.setCurrentIndex(0)
@@ -241,51 +239,53 @@ class VistaReporte(Vista,Ui_frmReporte):
         self._activar_campos()
 
     def pedir_parametros(self):
-        cr=self._principal.get_controlador_reporte()
+        cr=self.principal.controlador_reporte
         desde,hasta=self.dtDesde.date().toPyDate(),self.dtHasta.date().toPyDate()
-        match self.cmbTipoReporte.currentText():
+        elegido=self.cmbTipoReporte.currentText()
+        if elegido not in self.CAMPOS:
+            self.cmbTipoReporte.setFocus()
+            raise NutricionError("Elija el tipo de reporte.")
+        #la persona se lee una sola vez; el cumplimiento es de todas
+        if "cmbPersona" in self.CAMPOS[elegido]:id=self._dato_elegido(self.cmbPersona,"persona")
+        match elegido:
             case "Historial de consumos":
                 tipo=None
                 if self.cmbTipoComida.currentText() not in ("Seleccione...","Todas"):
                     tipo=Consumo().validar_tipo_comida(self.cmbTipoComida.currentText())
-                reporte=cr.reporte_historial(self._dato_elegido(self.cmbPersona,"persona"),desde,hasta,tipo)
+                reporte=cr.reporte_historial(id,desde,hasta,tipo)
             case "Días sobre un umbral":
-                id=self._dato_elegido(self.cmbPersona,"persona")
                 nutriente=self._validar_campo(self.cmbNutriente,ReglaDeAlerta().validar_nutriente,self.cmbNutriente.currentText())
                 reporte=cr.reporte_sobre_umbral(id,nutriente,self.dspnUmbral.value())
             case "Consumo por categoría":
-                reporte=cr.reporte_por_categoria(self._dato_elegido(self.cmbPersona,"persona"),desde,hasta)
+                reporte=cr.reporte_por_categoria(id,desde,hasta)
             case "Promedio diario":
-                reporte=cr.reporte_promedio(self._dato_elegido(self.cmbPersona,"persona"),desde,hasta)
+                reporte=cr.reporte_promedio(id,desde,hasta)
             case "Cumplimiento de objetivos":
                 reporte=cr.reporte_cumplimiento(desde,hasta)
             case "Evolución de peso e IMC":
-                reporte=cr.reporte_imc(self._dato_elegido(self.cmbPersona,"persona"),desde,hasta)
+                reporte=cr.reporte_imc(id,desde,hasta)
             case "Balance de macronutrientes":
-                reporte=cr.reporte_macronutrientes(self._dato_elegido(self.cmbPersona,"persona"),desde,hasta)
-            case _:
-                self.cmbTipoReporte.setFocus()
-                raise NutricionError("Elija el tipo de reporte.")
-        self._tipo=self.cmbTipoReporte.currentText()
+                reporte=cr.reporte_macronutrientes(id,desde,hasta)
+        self.tipo=elegido
         self.mostrar_reporte(reporte)
 
     def mostrar_reporte(self,reporte):
-        self._reporte=reporte
-        self.lblTituloReporte.setText(reporte.get_titulo())
-        self.tblReporte.setColumnCount(len(reporte.get_encabezados()))
-        self.tblReporte.setHorizontalHeaderLabels(reporte.get_encabezados())
+        self.reporte=reporte
+        self.lblTituloReporte.setText(reporte.titulo)
+        self.tblReporte.setColumnCount(len(reporte.encabezados))
+        self.tblReporte.setHorizontalHeaderLabels(reporte.encabezados)
         self._llenar_tabla(self.tblReporte,reporte.get_filas())
-        self.lblRecomendacion.setText("Recomendación: "+reporte.get_recomendacion())
+        self.lblRecomendacion.setText("Recomendación: "+reporte.recomendacion)
 
     def graficar(self):
         """Genera el reporte y abre su gráfico, con la recomendación, en una ventana propia."""
         self.pedir_parametros()
-        if not self._reporte.get_filas():raise NutricionError("El reporte no tiene datos para graficar.")
-        VistaGrafico(self,self._reporte,self._tipo).show()   #sin bloquear: el programa se sigue usando
+        if not self.reporte.get_filas():raise NutricionError("El reporte no tiene datos para graficar.")
+        VistaGrafico(self,self.reporte,self.tipo).show()   #sin bloquear: el programa se sigue usando
 
     def exportar(self):
-        if not self._reporte:raise NutricionError("Primero genere un reporte.")
-        nombre,aceptado=QtWidgets.QInputDialog.getText(self,"::NUTRIPLAN:: Exportar","Nombre del archivo (sin extensión):")
+        if not self.reporte:raise NutricionError("Primero genere un reporte.")
+        nombre,aceptado=QtWidgets.QInputDialog.getText(self,self.TITULO+" Exportar","Nombre del archivo (sin extensión):")
         if not aceptado:return
         nombre=nombre.strip()
         #solo letras, números, espacios y guiones: así el archivo queda dentro de la carpeta de reportes
@@ -293,7 +293,7 @@ class VistaReporte(Vista,Ui_frmReporte):
             raise DatoInvalidoError("nombre del archivo",nombre)
         ruta=os.path.join(self.CARPETA_REPORTES,nombre+".dat")
         if os.path.exists(ruta) and not self._confirmar(f"Ya existe {ruta}. ¿Reemplazarlo?"):return
-        self._reporte.exportar_dat(ruta)
+        self.reporte.exportar_dat(ruta)
         self.mostrar_mensaje(f"Reporte exportado a {os.path.abspath(ruta)}\nSe abre con el Bloc de notas.")
 
 
@@ -307,14 +307,14 @@ class VistaGrafico(QtWidgets.QDialog,Ui_frmGrafico):
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
         figura=Figure()
         self.verticalLayoutGrafico.addWidget(FigureCanvasQTAgg(figura))
-        self.lblRecomendacion.setText(reporte.get_recomendacion())
+        self.lblRecomendacion.setText(reporte.recomendacion)
         ejes=figura.add_subplot()
         filas=reporte.get_filas()
         match tipo:
             case "Evolución de peso e IMC":self._imc(ejes,filas)
             case "Balance de macronutrientes":self._macronutrientes(ejes,filas)
-            case _:self._barras(ejes,filas,reporte.get_encabezados()[-1])
-        ejes.set_title(reporte.get_titulo(),fontsize=10)
+            case _:self._barras(ejes,filas,reporte.encabezados[-1])
+        ejes.set_title(reporte.titulo,fontsize=10)
         figura.tight_layout()
 
     def _barras(self,ejes,filas,medida):

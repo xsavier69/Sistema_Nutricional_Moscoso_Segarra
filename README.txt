@@ -1,10 +1,11 @@
 NUTRIPLAN - COMO USARLO
-=================================================
+
+/////////////////////////////////////////////////////////
 
 INSTALAR EN OTRA COMPUTADORA (solo la primera vez)
   1. Instale Python 3.10 o superior (python.org). En el instalador marque
      "Add python.exe to PATH".
-  2. Descargue el proyecto de GitHub y abra una terminal en su carpeta.
+  2. Descargue el proyecto .zip abra una terminal en su carpeta.
   3. Cree el entorno e instale lo necesario:
       python -m venv .venv
       .venv\Scripts\python.exe -m pip install PyQt6 matplotlib
@@ -19,20 +20,20 @@ ABRIR EL PROGRAMA
 
 PRIMERA VEZ
   1. Si no hay cuentas, aparece el boton "Crear administrador".
-  2. Llene sus datos, usuario (sin espacios) y clave (minimo 4 caracteres).
+  2. Llene sus datos, usuario (sin espacios) y clave (minimo 3 caracteres).
   3. Inicie sesion con ese usuario y clave.
 
 CUENTA DE ADMINISTRADOR
-  Para entrar como administrador use el usuario: admin   clave: 1234
+  Para entrar como administrador use el usuario: admin   clave: 123
   (si borra la carpeta datos, creela primero con "Crear administrador").
 
 
-================  ADMINISTRADOR  ================
+---------------------------   ADMINISTRADOR  -------------------------------
 
 Orden recomendado para empezar:
 
 1. Personas: cree las cuentas.
-   Llene las pestanas "Datos personales" y "Cuenta de usuario", elija el rol
+   Llene las pestanas "Datos personales" y "Cuenta de usuario", elija el rol 
    y pulse Guardar. Para cambiar o borrar, seleccione la persona en la tabla
    y pulse Modificar o Eliminar. Siempre debe quedar un administrador.
 
@@ -52,7 +53,7 @@ El administrador tambien puede hacer todo lo del usuario, para cualquier
 persona, y ver el reporte "Cumplimiento de objetivos".
 
 
-================  USUARIO  ================
+-----------------------  USUARIO  ----------------------------------
 
 - Mi perfil: revise sus datos, IMC, metabolismo basal y calorias diarias.
   Cambie lo necesario y pulse Guardar (Deshacer descarta).
@@ -79,9 +80,9 @@ persona, y ver el reporte "Cumplimiento de objetivos".
   Tipos: historial, dias sobre un umbral, consumo por categoria, promedio
   diario, evolucion de peso e IMC, balance de macronutrientes.
 
-- Cerrar sesion o Salir desde el menu.
+- Cerrar sesion o Salir desde el menu
 
 
 NOTAS
-  - Los decimales se pueden escribir con punto o coma.
-  - Las recomendaciones son orientativas y no reemplazan a un nutricionista.
+  - Los decimales se pueden escribir con punto o coma
+  - Las recomendaciones son orientativas y no reemplazan a un nutricionista

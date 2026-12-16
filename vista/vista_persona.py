@@ -22,16 +22,16 @@ class VistaDatosPersona(Vista):
         return Persona(id,nombre,nacimiento,sexo,self.dspnAltura.value(),self.dspnPeso.value(),nivel,usuario,clave,rol)
 
     def _cargar_persona(self,persona):
-        self.lblIdValor.setText(str(persona.get_id()))
-        self.txtNombre.setText(persona.get_nombre())
-        self.dtFechaNacimiento.setDate(persona.get_fecha_nacimiento())
-        self.rbtMasculino.setChecked(persona.get_sexo()=="M")
-        self.rbtFemenino.setChecked(persona.get_sexo()=="F")
-        self.dspnAltura.setValue(persona.get_altura_cm())
+        self.lblIdValor.setText(str(persona.id))
+        self.txtNombre.setText(persona.nombre)
+        self.dtFechaNacimiento.setDate(persona.fecha_nacimiento)
+        self.rbtMasculino.setChecked(persona.sexo=="M")
+        self.rbtFemenino.setChecked(persona.sexo=="F")
+        self.dspnAltura.setValue(persona.altura_cm)
         self.dspnPeso.setValue(persona.get_peso_actual_kg())
-        self.cmbNivelActividad.setCurrentText(persona.get_nivel_actividad().name)
-        self.txtNombreUsuario.setText(persona.get_nombre_usuario())
-        self.txtClave.setText(persona.get_clave())
+        self.cmbNivelActividad.setCurrentText(persona.nivel_actividad.name)
+        self.txtNombreUsuario.setText(persona.nombre_usuario)
+        self.txtClave.setText(persona.clave)
 
 
 class VistaPersona(VistaDatosPersona,Ui_frmPersona):
@@ -41,30 +41,30 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
 
     def __init__(self,ventana):
         super().__init__(ventana)
-        self._id=0
+        self.id_elegido=0
         #abierta desde el inicio de sesión (todavía sin cuentas) solo sirve para crear al administrador
-        self._registro=ventana.rol is None
+        self.registro=ventana.rol is None
         self._conectar(self.btnLimpiar,self.limpiar)
         self._conectar(self.btnGuardar,self.pedir_datos_persona)
         self._conectar(self.btnModificar,self.modificar)
         self._conectar(self.btnEliminar,self.eliminar)
         self.tblPersonas.itemSelectionChanged.connect(self.cargar_seleccion)
-        if self._registro:
+        if self.registro:
             self.lblTitulo.setText("Crear administrador")
-            self.setWindowTitle("::NUTRIPLAN:: Crear administrador")
+            self.setWindowTitle(self.TITULO+" Crear administrador")
             for control in (self.tblPersonas,self.btnModificar,self.btnEliminar):control.hide()
             self.formLayoutCuenta.setRowVisible(self.cmbRol,False)
 
     def mostrar(self):
-        self.mostrar_personas(self._principal.get_controlador_persona().listar_personas())
+        self.mostrar_personas(self.principal.controlador_persona.listar_personas())
         self.limpiar()
 
     def mostrar_personas(self,personas):
-        self._llenar_tabla(self.tblPersonas,map(lambda p:[p.get_id(),p.get_nombre(),p.get_nombre_usuario(),p.get_rol().name,
+        self._llenar_tabla(self.tblPersonas,map(lambda p:[p.id,p.nombre,p.nombre_usuario,p.rol.name,
                                                           p.calcular_edad(),f"{p.calcular_imc():.1f}"],personas))
 
     def limpiar(self):
-        self._id=0
+        self.id_elegido=0
         self.tblPersonas.clearSelection()
         self.tabDatos.setCurrentIndex(0)
         self.lblIdValor.setText("(automático)")
@@ -75,15 +75,15 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
         self.dspnPeso.setValue(self.PESO_INICIAL)
         self.cmbNivelActividad.setCurrentIndex(0)
         self.cmbRol.setCurrentIndex(0)
-        if self._registro:self.cmbRol.setCurrentText("ADMINISTRADOR")
+        if self.registro:self.cmbRol.setCurrentText("ADMINISTRADOR")
 
     def cargar_seleccion(self):
         elegido=self._celda_elegida(self.tblPersonas)
         if elegido is None:return
-        persona=self._principal.get_controlador_persona().buscar_persona(int(elegido))
-        self._id=persona.get_id()
+        persona=self.principal.controlador_persona.buscar_persona(int(elegido))
+        self.id_elegido=persona.id
         self._cargar_persona(persona)
-        self.cmbRol.setCurrentText(persona.get_rol().name)
+        self.cmbRol.setCurrentText(persona.rol.name)
 
     def _leer_con_rol(self,id):
         rol=self._validar_campo(self.cmbRol,Persona().validar_rol,self.cmbRol.currentText())
@@ -91,34 +91,31 @@ class VistaPersona(VistaDatosPersona,Ui_frmPersona):
 
     def pedir_datos_persona(self):
         persona=self._leer_con_rol(0)
-        self._principal.get_controlador_persona().registrar_persona(persona)
-        if self._registro:
+        self.principal.controlador_persona.registrar_persona(persona)
+        if self.registro:
             self.mostrar_mensaje("Administrador creado. Ahora inicie sesión con su usuario y clave.")
-            return self._ventana.cuenta_creada(persona.get_nombre_usuario())
-        self.mostrar_mensaje("Persona registrada.")
-        self._actualizar()
+            return self.ventana.cuenta_creada(persona.nombre_usuario)
+        self._terminar("Persona registrada.")
 
     def modificar(self):
-        self._exigir_seleccion(self._id)
-        self._principal.get_controlador_persona().modificar_persona(self._leer_con_rol(self._id))
-        self.mostrar_mensaje("Persona modificada.")
-        self._actualizar()
+        self._exigir_seleccion(self.id_elegido)
+        self.principal.controlador_persona.modificar_persona(self._leer_con_rol(self.id_elegido))
+        self._terminar("Persona modificada.")
 
     def eliminar(self):
-        self._exigir_seleccion(self._id)
-        if not self._confirmar("¿Eliminar la persona seleccionada?"):return
-        self._principal.get_controlador_persona().eliminar_persona(self._id)
-        self._principal.get_controlador_seguimiento().eliminar_reglas_de(self._id)
-        self.mostrar_mensaje("Persona eliminada.")
-        self._actualizar()
+        self._eliminar(self.id_elegido,"¿Eliminar la persona seleccionada?",self._borrar,"Persona eliminada.")
 
-    def _actualizar(self):
+    def _borrar(self,id):
+        self.principal.controlador_persona.eliminar_persona(id)
+        self.principal.controlador_seguimiento.eliminar_reglas_de(id)
+
+    def refrescar(self):
         #la propia cuenta eliminada o con otro rol: se vuelve a iniciar sesión
-        activa=self._principal.get_persona_activa()
-        if activa is None or activa.get_rol()!=self._ventana.rol:
+        activa=self.principal.get_persona_activa()
+        if activa is None or activa.rol!=self.ventana.rol:
             if activa:self.mostrar_mensaje("Su rol cambió: vuelva a iniciar sesión.")
-            return self._ventana.cerrar_sesion()
-        self._ventana.mostrar_sesion()
+            return self.ventana.cerrar_sesion()
+        self.ventana.mostrar_sesion()
         self.mostrar()
 
 
@@ -129,7 +126,7 @@ class VistaPerfil(VistaDatosPersona,Ui_frmPerfil):
         self._conectar(self.btnDeshacer,self.mostrar)
 
     def mostrar(self):
-        persona=self._principal.get_persona_activa()
+        persona=self.principal.get_persona_activa()
         self._cargar_persona(persona)
         self.lblEdadValor.setText(f"{persona.calcular_edad()} años")
         self.lblImcValor.setText(f"{persona.calcular_imc():.1f}")
@@ -137,10 +134,10 @@ class VistaPerfil(VistaDatosPersona,Ui_frmPerfil):
         self.lblCaloriasDiariasValor.setText(f"{persona.calcular_calorias_diarias():.0f} kcal")
 
     def pedir_datos_persona(self):
-        activa=self._principal.get_persona_activa()
-        self._principal.get_controlador_persona().modificar_persona(self._leer_persona(activa.get_id(),activa.get_rol()))
+        activa=self.principal.get_persona_activa()
+        self.principal.controlador_persona.modificar_persona(self._leer_persona(activa.id,activa.rol))
         self.mostrar_mensaje("Perfil actualizado.")
-        self._ventana.mostrar_sesion()
+        self.ventana.mostrar_sesion()
         self.mostrar()
 
 
@@ -163,14 +160,14 @@ class VistaPeso(Vista,Ui_frmPeso):
     def pedir_peso(self):
         id=self._dato_elegido(self.cmbPersona,"persona")
         fecha=self._validar_campo(self.dtFecha,Persona().validar_fecha_peso,self.dtFecha.date().toPyDate())
-        self._principal.get_controlador_persona().registrar_peso(id,fecha,self.dspnPeso.value())
+        self.principal.controlador_persona.registrar_peso(id,fecha,self.dspnPeso.value())
         self.mostrar_mensaje("Peso registrado.")
         self._actualizar()
 
     def _actualizar(self):
         id=self.cmbPersona.currentData()
         if not id:return self.mostrar_evolucion_peso({})
-        cp=self._principal.get_controlador_persona()
+        cp=self.principal.controlador_persona
         self.dspnPeso.setValue(cp.buscar_persona(id).get_peso_actual_kg())   #se parte del peso actual
         self.mostrar_evolucion_peso(cp.obtener_evolucion_peso(id))
 

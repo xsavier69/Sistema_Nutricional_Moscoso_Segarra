@@ -16,8 +16,8 @@ class Receta(Alimento):
 
     def agregar_ingrediente(self,alimento,gramos):
         gramos=self.validar_gramos(gramos)
-        clave=alimento.get_id()
-        if clave==self._id:raise DatoInvalidoError("ingrediente",clave)
+        clave=alimento.id
+        if clave==self.id:raise DatoInvalidoError("ingrediente",clave)
 
         aporte=alimento.calcular_nutrientes(gramos)
         self._ingredientes[clave]=self._ingredientes.get(clave,0)+gramos
@@ -31,8 +31,8 @@ class Receta(Alimento):
         return total.escalar(100/peso) if peso else total
 
     def validar(self):
-        self.validar_nombre(self._nombre)
-        self.validar_categoria(self._categoria)
+        self.validar_nombre(self.nombre)
+        self.validar_categoria(self.categoria)
         if not self._ingredientes:raise DatoInvalidoError("ingredientes","sin ingredientes")
 
     def __str__(self):

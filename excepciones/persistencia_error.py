@@ -4,6 +4,6 @@ class PersistenciaError(NutricionError):
 
     def __init__(self,ruta_archivo,detalle=""):
         super().__init__(detalle)
-        self._ruta_archivo=ruta_archivo
+        self.ruta_archivo=ruta_archivo
     def obtener_mensaje(self):
-        return f"Error de archivo en '{self._ruta_archivo}': {self._mensaje}"
+        return f"Error de archivo en '{self.ruta_archivo}': {self.mensaje}"

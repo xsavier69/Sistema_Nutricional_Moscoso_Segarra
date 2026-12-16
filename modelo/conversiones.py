@@ -1,6 +1,7 @@
 import math
 from datetime import date
 from excepciones.dato_invalido_error import DatoInvalidoError
+from excepciones.entidad_no_encontrada_error import EntidadNoEncontradaError
 
 #conversiones comunes que usan los validar_<campo> de las entidades
 
@@ -32,7 +33,12 @@ def a_id(valor,campo="id"):
 
 def siguiente_id(elementos):
     #autoincremental: uno más que el mayor id existente
-    return max(map(lambda e:e.get_id(),elementos),default=0)+1
+    return max(map(lambda e:e.id,elementos),default=0)+1
+
+def buscar_por_id(elementos,id,tipo):
+    for elemento in elementos:
+        if elemento.id==id:return elemento
+    raise EntidadNoEncontradaError(tipo,id)
 
 def a_opcion(valor,enumeracion,campo):
     #acepta el miembro, su nombre o su número de menú (desde 1)
